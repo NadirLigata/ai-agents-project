@@ -1,0 +1,41 @@
+{
+  "source": "live",
+  "rows": [
+    {
+      "cell": "closed_short|t00",
+      "n": 6,
+      "distinct": 1,
+      "mean_chars": 10,
+      "median_latency_s": 0.822,
+      "min_latency_s": 0.623,
+      "max_latency_s": 19.048
+    },
+    {
+      "cell": "closed_short|t10",
+      "n": 6,
+      "distinct": 1,
+      "mean_chars": 10,
+      "median_latency_s": 0.757,
+      "min_latency_s": 0.674,
+      "max_latency_s": 0.875
+    },
+    {
+      "cell": "open_list|t00",
+      "n": 6,
+      "distinct": 1,
+      "mean_chars": 241,
+      "median_latency_s": 10.527,
+      "min_latency_s": 9.136,
+      "max_latency_s": 14.621
+    },
+    {
+      "cell": "open_list|t10",
+      "n": 6,
+      "distinct": 6,
+      "mean_chars": 183,
+      "median_latency_s": 7.447,
+      "min_latency_s": 5.589,
+      "max_latency_s": 10.604
+    }
+  ]
+}
