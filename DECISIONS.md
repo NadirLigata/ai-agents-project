@@ -4,6 +4,9 @@
 2026-09-20: Exact-string tests only pass reliably on temp 0 and closed_short; open_list/open_reasoning at temp 1.0 need meaning-based comparison, not exact match.
 
 You can only trust exact output repetition when the task is closed/low-entropy or temperature is 0; open-ended prompts at higher temperature need meaning-based comparison, not string equality, to test reliably.
+2026-09-29: Week1 Block4 TODO7 — Cold start: 9.29s vs 0.55s warm, so switching to/loading a model costs ~8.73s extra. For a system using two different models, calling both inside one user-facing request would add a multi-second stall unless both are kept warm in memory simultaneously. Implication: preload/keep-alive both models rather than swapping, or accept the latency hit only on the first call.
+2026-09-29: Week1 Block4 seconds — short call 16.63s (3 out tokens), long call 35.96s (200 out tokens). Ratio only ~2x despite output tokens differing ~66x, likely residual warm-up overhead in the short call rather than a clean apples-to-apples comparison. Would rerun both back-to-back after a warm model to get a trustworthy ratio.
+2026-09-29: Week1 Block4 TODO8 — 200-case nightly eval: ~33.52 EUR/night on small tier, ~2,491.20 EUR/night on large tier (price list 2026-08-10, estimate not measurement). Would run small tier nightly for continuous regression checks, and reserve large tier for pre-release gates only — the ~74x cost gap is too large to justify running the big model every night just to catch regressions the small model would already flag.
 
 #Decisions week 2
 2026-09-29: TODO 6a — Few-shot moved every field: category +1, urgency +3, due_date +3, quote +1. Nothing stayed flat. urgency and due_date moved most.

@@ -60,36 +60,33 @@ def main() -> int:
     print(f"\nThe long answer took {ratio:.0f} times as long as the short "
           f"one.\nCompare that with the ratio of their output tokens.\n")
 
-    # TODO 7. Measure the cold start, which is the number the recording
-    # deliberately leaves out and the largest one you will see today.
-    #
-    #   1. Free the model from memory:
-    #        subprocess.run(["ollama", "stop", SMALL.name])
-    #   2. Time one call, exactly as `timed` does above.
-    #   3. Time a second, identical call.
-    #
-    #   Record both. The first includes loading several gigabytes from disk,
-    #   the second does not.
-    #
-    #   Then answer, in DECISIONS.md: your system will call two different
-    #   models. What does this measurement tell you about switching between
-    #   them inside one request, and what would you do instead?
+     # TODO 7. Measure the cold start.
+    subprocess.run(["ollama", "stop", SMALL.name])
 
-    # TODO 8. Estimate what a real evaluation run would cost hosted.
-    #
-    #   In week 10 you build a golden set and run it. Assume 200 cases, each
-    #   costing what your `long` case above cost in tokens, run once a night
-    #   for the fourteen weeks of this course.
-    #
-    #   Use project.prices.estimate(input_tokens, output_tokens, tier=...)
-    #   and compute it on the "small" tier and on the "large" tier.
-    #
-    #   Print both, then write the two numbers in DECISIONS.md next to one
-    #   sentence: which tier would you run nightly, which would you run
-    #   before a release, and why not the same one for both.
-    #
-    #   Label them as estimates. They are not measurements and the price
-    #   list is dated {PRICE_DATE}.
+    reply_cold, secs_cold = timed(client, SHORT, SMALL.name)
+    reply_warm, secs_warm = timed(client, SHORT, SMALL.name)
+
+    print(f"cold start {secs_cold:>6.2f}s")
+    print(f"warm call  {secs_warm:>6.2f}s")
+    print(f"cold start added {secs_cold - secs_warm:.2f}s on top of a warm call\n")
+
+    rows.append({"case": "cold_start", "model": SMALL.name,
+                "seconds": round(secs_cold, 3)})
+    rows.append({"case": "warm_after_cold", "model": SMALL.name,
+                "seconds": round(secs_warm, 3)})
+
+     # TODO 8. Estimate a real evaluation run, hosted.
+    n_cases = 200
+    n_nights = 14
+    long_in = rows[1]["prompt_tokens"]
+    long_out = rows[1]["completion_tokens"]
+
+    small_est = estimate(long_in * n_cases, long_out * n_cases, tier="small")
+    large_est = estimate(long_in * n_cases, long_out * n_cases, tier="large")
+
+    print(f"one night, 200 cases, small tier: {small_est.summary()}")
+    print(f"one night, 200 cases, large tier: {large_est.summary()}")
+    print(f"(price list dated {PRICE_DATE}, this is an estimate, not a measurement)\n")
 
     write_json("artifacts/week01_cost.json",
                {"rows": rows, "price_list_date": PRICE_DATE})

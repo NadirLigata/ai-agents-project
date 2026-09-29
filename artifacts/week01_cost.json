@@ -1,0 +1,29 @@
+{
+  "rows": [
+    {
+      "case": "short",
+      "model": "qwen3:4b-instruct",
+      "seconds": 16.631,
+      "prompt_tokens": 20,
+      "completion_tokens": 3
+    },
+    {
+      "case": "long",
+      "model": "qwen3:4b-instruct",
+      "seconds": 35.957,
+      "prompt_tokens": 38,
+      "completion_tokens": 200
+    },
+    {
+      "case": "cold_start",
+      "model": "qwen3:4b-instruct",
+      "seconds": 9.286
+    },
+    {
+      "case": "warm_after_cold",
+      "model": "qwen3:4b-instruct",
+      "seconds": 0.554
+    }
+  ],
+  "price_list_date": "2026-08-10"
+}
