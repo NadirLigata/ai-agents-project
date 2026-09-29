@@ -34,34 +34,35 @@ from project.trace import write_json
 # TODO 5. Choose your examples and build the block.
 # --------------------------------------------------------------------------
 
+
 def few_shot_block(n: int = 4) -> str:
-    """Return the example block that gets appended to the system prompt.
+    """..."""
+    selected = ["EX-02", "EX-03", "EX-04", "EX-05"][:n]
+    pool_by_id = {doc.id: (doc, gold) for doc, gold in EXAMPLE_POOL}
 
-    Choose from EXAMPLE_POOL, never from DOCS. Three to five examples. Fewer
-    is usually better than more, and you pay for every one of them in input
-    tokens on every single call, forever.
+    # Verbatim spans, copied exactly from each document's text.
+    quotes = {
+        "EX-02": "Intervention immediate necessaire.",
+        "EX-03": "Ersatz waere bis zum 20/09/2026 gut.",
+        "EX-04": "Nothing changes for users.",
+        "EX-05": "Merci de verifier avant le paiement du 30 septembre 2026.",
+    }
 
-    Choose deliberately, one per thing you could not say clearly in words:
+    parts = ["Examples:"]
+    for eid in selected:
+        doc, gold = pool_by_id[eid]
+        quote = quotes[eid]
+        assert quote in doc.text, f"{eid}: quote is not verbatim"
+        output = {
+            "category": gold.category,
+            "urgency": gold.urgency,
+            "due_date": gold.due_date,
+            "quote": quote,
+        }
+        parts.append(f"\nMessage: {doc.text}")
+        parts.append(f"Output: {json.dumps(output, ensure_ascii=False)}")
 
-      * a boundary you struggled to define, for example the line between
-        facilities and hardware
-      * a message with no stated deadline, which demonstrates the null
-        convention rather than describing it
-      * a message in a language other than English, because the corpus is
-        multilingual and an all English example block quietly teaches the
-        model that English is the norm
-
-    Write the reason for each choice in DECISIONS.md. "It seemed useful" is
-    not a reason, and at the checkpoint you will be asked which field each
-    example was meant to move.
-
-    One trap worth knowing before you fall into it. Whatever you show in the
-    `quote` field of your examples is what the model will imitate. If your
-    examples carry truncated or tidied quotes, you have just taught it to
-    stop copying verbatim, and the field that scored perfectly zero-shot
-    will get worse. Look at the recording if you want to see that happen.
-    """
-    raise NotImplementedError("TODO 5: build the example block")
+    return "\n".join(parts)
 
 
 SYSTEM_FEW_SHOT = SYSTEM_ZERO_SHOT + "\n"   # + few_shot_block(), once written
@@ -100,19 +101,29 @@ def main() -> int:
     #   a. Which fields moved, and which did not move at all? Do not report
     #      one overall number. The interesting content is that they do not
     #      move together.
+
+    
+
+
+
     #
     #   b. Did any field get WORSE? If one did, say which and diagnose it.
     #      This is the most valuable observation available today and it is
     #      the one students skip past looking for a win.
+   
+
+
     #
     #   c. Did an error disappear, or did it change shape? A wrong label that
     #      became a different wrong label is not a fix. Look at the failure
     #      lines, not just the counts.
+  
     #
     #   d. Would you ship the few-shot variant? Give the evidence, the token
     #      cost per thousand calls, and one sentence saying what would change
     #      your mind. "It scored higher" is not sufficient on ten records,
     #      and saying so is worth more marks than claiming a win.
+        
 
     return 0
 

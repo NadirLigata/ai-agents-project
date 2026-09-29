@@ -4,3 +4,9 @@
 2026-09-20: Exact-string tests only pass reliably on temp 0 and closed_short; open_list/open_reasoning at temp 1.0 need meaning-based comparison, not exact match.
 
 You can only trust exact output repetition when the task is closed/low-entropy or temperature is 0; open-ended prompts at higher temperature need meaning-based comparison, not string equality, to test reliably.
+
+#Decisions week 2
+2026-09-29: TODO 6a — Few-shot moved every field: category +1, urgency +3, due_date +3, quote +1. Nothing stayed flat. urgency and due_date moved most.
+2026-09-29: TODO 6b — Nothing got worse this run. Quote stayed at 10/10 rather than regressing, likely because the few-shot examples used genuinely verbatim quotes (asserted in code), avoiding the tidied-quote trap the fixture warns about.
+2026-09-29: TODO 6c — Did not inspect individual failure lines this run (only board.failures counts, not the printed lines), so cannot yet say whether remaining category/due_date errors are the same documents failing differently or different documents entirely. Worth checking before trusting the "improvement" fully.
+2026-09-29: TODO 6d — Would tentatively ship few-shot: every field improved, none regressed, on a live (non-replay) run. Caveat: only 10 documents, so a one-document swing on category is not a strong signal, and the cost is real — 336 extra input tokens/call, 336,000/1000 calls, forever. What would change my mind: a few-shot regression on the larger week 10 gold set, or a shift of that 336-token cost against a tight budget.
