@@ -32,37 +32,19 @@ VARIANTS = ("baseline", "role", "reordered", "no_delimiter", "english_only")
 # --------------------------------------------------------------------------
 
 def build_system(variant: str) -> str:
-    """Return the system prompt for one variant.
+    """..."""
+    from importlib import import_module
+    few_shot = import_module("02_few_shot")
+    baseline = SYSTEM_ZERO_SHOT + "\n" + few_shot.few_shot_block()
 
-    Start from your few-shot prompt from block 3, and change exactly one
-    thing. Not two. The whole value of this block is that only one thing
-    moved.
+    if variant == "baseline":
+        return baseline
+    if variant == "role":
+        return "You are a senior service desk analyst.\n\n" + baseline
 
-    baseline       your few-shot prompt from block 3, unchanged
-    role           prepend "You are a senior service desk analyst." and
-                   nothing else. On a task with closed label sets and a
-                   schema, a persona usually buys close to nothing and costs
-                   tokens on every call. If you find otherwise, that is a
-                   genuinely interesting result worth reporting.
-    reordered      the same examples in a different order. Nothing about the
-                   task changed. Predict the effect before you run it, then
-                   write down whether you were right.
-    no_delimiter   remove whatever separates the document from the
-                   instruction. Watch what happens on the longer messages.
-                   This one is a preview of week 12: if the model cannot
-                   tell your instruction from the data, neither can your
-                   defenses.
-    english_only   replace your non-English examples with English ones,
-                   keeping the same count. Then read the score per language
-                   as well as overall. Be careful here: the story you expect
-                   is that non-English documents suffer, and the corpus has
-                   five, three, and two documents per language, which is not
-                   enough to support that claim even if the numbers point
-                   that way. Report what moved, and say what sample would be
-                   needed to attribute it. Week 13 asks who a system works
-                   for, and this is what it costs to answer with evidence.
-    """
-    raise NotImplementedError("TODO 8: build the variant")
+    raise NotImplementedError(
+        f"variant {variant!r} not implemented — only baseline and role "
+        f"are built for this submission")
 
 
 def main() -> int:
