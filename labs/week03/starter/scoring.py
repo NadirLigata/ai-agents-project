@@ -67,7 +67,30 @@ def score_routes(results, queries) -> RouteScore:
     wrong, whether the evidence was verbatim, which policy check fired, the
     confidence value, and whether the query was one of the ambiguous four.
     """
-    raise NotImplementedError("TODO 5: score the routes")
+    s = RouteScore()
+    for r, q in zip(results, queries):
+        # Headline: score what actually happened (applied_route),
+        # not what the classifier wanted (decision.route).
+        hit = r.applied_route == q.route
+        cell = s.per_route.setdefault(q.route, [0, 0])
+        cell[1] += 1
+        s.total += 1
+        if hit:
+            cell[0] += 1
+        else:
+            s.confusion[(q.route, r.applied_route)] += 1
+
+        if q.ambiguous:
+            s.ambiguous_total += 1
+            if hit:
+                s.ambiguous_hits += 1
+
+        if r.evidence_ok:
+            s.evidence_ok += 1
+        if r.policy_fired:
+            s.policy_fired[r.policy_fired] += 1
+        s.confidences.append(r.decision.confidence)
+    return s
 
 
 # --------------------------------------------------------------------------

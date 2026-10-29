@@ -153,6 +153,47 @@ def main() -> int:
     #   understand best.
     #
     #   Skip any case_id already in the file, so this is safe to re-run.
+    data, source = load_or_reference("goldset.json", LAB)
+    print(f"gold set source: {source}")
+    gold = GoldSet.model_validate(data)
+    existing = {c.case_id for c in gold.cases}
+
+    behavior = {
+        "request": "routes to request, because the sender needs the help "
+                   "desk to log something and act on it",
+        "info": "routes to info, because the sender asks a question and "
+                "the answer is information, not an action",
+        "status": "routes to status, because the sender is chasing "
+                  "something already reported",
+        "complaint": "routes to complaint, because the sender is "
+                     "dissatisfied with the service or how it was handled",
+        "other": "routes to other, because the message is not help desk "
+                 "business",
+    }
+
+    added = 0
+    for q in QUERIES:
+        if q.id in existing:
+            continue
+        tags = [q.lang, q.route]
+        note = behavior[q.route]
+        if q.ambiguous:
+            tags.append("ambiguous")
+            note += " (ambiguous: this label is a documented convention, " \
+                    "not a single correct answer)"
+        gold.cases.append(GoldCase(
+            case_id=q.id,
+            week_added=3,
+            question=q.text,
+            expected={"route": q.route},
+            expected_behavior=note,
+            slice_tags=tags,
+            must_refuse=False,
+        ))
+        added += 1
+
+    write_json("artifacts/goldset.json", gold.model_dump())
+    print(f"gold set: added {added} cases, {len(gold.cases)} in total")
 
     # TODO 7. Answer four questions in DECISIONS.md. The comparison is the
     # deliverable, not the two running systems.
