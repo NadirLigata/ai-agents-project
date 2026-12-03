@@ -1,0 +1,35 @@
+{
+  "rows": [
+    {
+      "architecture": "A baseline",
+      "green": false,
+      "tool_calls": 8,
+      "tokens": 4567,
+      "seconds": 233.9
+    },
+    {
+      "architecture": "B planner",
+      "green": false,
+      "plan_ok": null,
+      "plan_problems": [],
+      "applied": "crashed",
+      "verdict": null,
+      "verdict_reason": null,
+      "fix": null,
+      "tokens": 0,
+      "seconds": 497.8
+    },
+    {
+      "architecture": "C planner+reviewer",
+      "green": false,
+      "plan_ok": null,
+      "plan_problems": [],
+      "applied": "crashed",
+      "verdict": null,
+      "verdict_reason": null,
+      "fix": null,
+      "tokens": 0,
+      "seconds": 490.9
+    }
+  ]
+}
