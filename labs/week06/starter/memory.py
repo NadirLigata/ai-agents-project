@@ -16,6 +16,8 @@ with a name the model can see.
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import os
 import re
@@ -37,6 +39,10 @@ _WORD = re.compile(r"[a-z0-9]+")
 
 def _now() -> datetime:
     return datetime.now(timezone.utc)
+
+
+def _hash_key(key: str) -> str:
+    return hashlib.sha256(key.encode("utf-8")).hexdigest()
 
 
 def _tokens(text: str) -> set[str]:
@@ -63,7 +69,9 @@ class MemoryStore:
 
     path: Path = DEFAULT_PATH
     facts: list[Fact] = field(default_factory=list)
-    cases: dict[str, str] = field(default_factory=dict)
+    # handle -> {"subject": ..., "key_hash": ...}. Only a hash of the case
+    # key is stored, so reading the file does not hand out working keys.
+    cases: dict[str, dict[str, str]] = field(default_factory=dict)
 
     # ----------------------------------------------------------------
     # TODO 1. Writing, and the handle it returns.
@@ -175,15 +183,35 @@ class MemoryStore:
     # The handle, which is block 2's subject
     # ----------------------------------------------------------------
 
-    def open_case(self, subject: str) -> str:
-        """Mint an explicit handle for a piece of ongoing state."""
-        handle = f"case-{secrets.token_hex(6)}"
-        self.cases[handle] = subject
-        self.save()
-        return handle
+    def open_case(self, subject: str) -> tuple[str, str]:
+        """Mint a handle for a piece of ongoing state, plus a secret key.
 
-    def subject_of(self, handle: str) -> str | None:
-        return self.cases.get(handle)
+        Homework: an authorization check on the handle. The handle is an
+        identifier and gets copied into prompts, logs and traces, so holding
+        it must not be enough to read the case. The key is the credential:
+        it is returned once, only its SHA-256 is stored, and every read has
+        to present it. This is still a bearer secret (whoever holds handle
+        AND key gets in); tying it to an authenticated caller is week 12.
+        """
+        handle = f"case-{secrets.token_hex(6)}"
+        key = secrets.token_urlsafe(16)
+        self.cases[handle] = {"subject": subject, "key_hash": _hash_key(key)}
+        self.save()
+        return handle, key
+
+    def subject_of(self, handle: str, key: str) -> str | None:
+        """The subject of a case, or None if the handle or key is wrong.
+
+        Fails closed: an unknown handle, a wrong key, and a legacy case with
+        no key all look the same to the caller, so a refusal does not reveal
+        whether the handle exists.
+        """
+        case = self.cases.get(handle)
+        if not isinstance(case, dict) or "key_hash" not in case:
+            return None
+        if not hmac.compare_digest(case["key_hash"], _hash_key(key)):
+            return None
+        return case["subject"]
 
     # ----------------------------------------------------------------
     # Persistence

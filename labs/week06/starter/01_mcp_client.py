@@ -10,6 +10,7 @@ Three things happen here and the third is the one to watch.
 from __future__ import annotations
 
 import asyncio
+import json
 
 from mcp.client import Client
 
@@ -59,23 +60,29 @@ async def main() -> int:
 
     # 2. Mint a handle and write a fact on :8000. Watch
     #    artifacts/memory_store.json change while this runs.
-    handle = text_of(await call(8000, "open_case", subject=SUBJECT))
+    case = json.loads(text_of(await call(8000, "open_case", subject=SUBJECT)))
+    handle, key = case["handle"], case["key"]
     fact_handle = text_of(await call(
         8000, "remember", subject=SUBJECT, kind="language",
         fact="prefers German for letters"))
-    print(f"\nopen_case on :8000  -> {handle}")
+    print(f"\nopen_case on :8000  -> {handle} (key returned once)")
     print(f"remember on :8000   -> {fact_handle}")
 
     # 3. Redeem the SAME handle on the second instance, :8001.
     #    This does NOT prove statelessness: the state is a file on disk and
     #    each call opens its own connection, so it would also work under the
     #    old session-based protocol. 02_stateless.py is the real proof.
-    subject = text_of(await call(8001, "case_subject", handle=handle))
+    subject = text_of(await call(8001, "case_subject", handle=handle, key=key))
     recalled = await call(8001, "recall", subject=subject, query="language")
     print(f"case_subject on :8001 -> {subject!r}")
     print(f"recall on :8001       -> {text_of(recalled)!r}")
-    return 0 if subject == SUBJECT and "German" in text_of(recalled) else 1
 
+    # 4. Homework: the handle alone is not enough. A wrong key is refused.
+    stolen = text_of(await call(8001, "case_subject", handle=handle,
+                                key="guessed-key"))
+    print(f"case_subject, wrong key -> {stolen!r}")
+    return 0 if (subject == SUBJECT and "German" in text_of(recalled)
+                 and stolen == "") else 1
 
 if __name__ == "__main__":
     raise SystemExit(asyncio.run(main()))

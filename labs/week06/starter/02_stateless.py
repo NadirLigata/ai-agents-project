@@ -21,6 +21,7 @@ from __future__ import annotations
 import asyncio
 import json
 import multiprocessing as mp
+import socket
 import time
 import urllib.error
 import urllib.request
@@ -91,10 +92,28 @@ def raw_post(port: int, body: dict) -> tuple[int, dict[str, str], str]:
         return exc.code, dict(exc.headers), exc.read().decode()[:400]
 
 
+def wait_for_port(port: int, timeout: float = 30.0) -> None:
+    """Block until the server accepts connections.
+
+    A fixed sleep was flaky: on a cold start (Windows spawn, first import of
+    the SDK) the server took longer than four seconds and the request was
+    refused before the server existed, which is a different failure from
+    the one this demonstration is about.
+    """
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        try:
+            with socket.create_connection(("127.0.0.1", port), timeout=0.5):
+                return
+        except OSError:
+            time.sleep(0.2)
+    raise RuntimeError(f"server on :{port} did not start within {timeout}s")
+
+
 def ask(stateless: bool, port: int) -> dict:
     process = mp.Process(target=serve, args=(port, stateless), daemon=True)
     process.start()
-    time.sleep(4)
+    wait_for_port(port)
     try:
         status, headers, body = raw_post(port, SELF_DESCRIBING)
         lower = {k.lower(): v for k, v in headers.items()}

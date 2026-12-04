@@ -31,71 +31,6 @@ app = MCPServer("memory-desk")
 
 
 # --------------------------------------------------------------------------
-# TODO 4. The memory tools, over the wire.
-# --------------------------------------------------------------------------
-#
-# These are the same three methods you wrote in block 1. What is new is that
-# the description is now an interface contract for a model that is not in
-# this process, which is the same lesson as week 4's tool schemas one layer
-# further out.
-#
-# The store is loaded per call rather than held in a module global. That
-# looks wasteful and it is the point: two server instances share one file, so
-# each call reads the current state rather than a copy it cached at startup.
-# A server that caches the store in memory is a server with session state
-# hiding inside it, whatever the protocol says.
-
-# TODO 4. Wrap the three memory methods as MCP tools.
-#
-#   remember(subject, kind, fact) -> handle
-#   recall(subject, query, k=3)   -> list of facts
-#   forget(handle)                -> bool
-#
-# Two things that are not obvious.
-#
-# The docstring becomes the tool description that a model in another process
-# reads, so it is prompt engineering rather than documentation. Say what the
-# tool returns, when NOT to use it, and what an empty result means, exactly
-# as in week 4.
-#
-# Load the store per call rather than holding it in a module global. That
-# looks wasteful and it is the point: two instances share one file, so each
-# call must read the current state. A server that caches the store at startup
-# has session state hiding inside it, whatever the protocol says.
-
-
-# --------------------------------------------------------------------------
-# TODO 5. The handle, which is the week's central move.
-# --------------------------------------------------------------------------
-#
-# open_case mints a name for a piece of ongoing state, and every later call
-# takes that name as an ordinary argument.
-#
-# That is the lecture's claim made executable. The protocol carries no
-# session, so the state cannot hide in the transport. It has to be somewhere
-# the request can point at, and the request is written by the model, so the
-# state becomes something the model can see and reason about.
-#
-# Compare the two shapes:
-#
-#   session-based   the server remembers who you are between calls
-#   stateless       you say who you are, every time, in the call
-#
-# The second is more typing and it is the one that scales, because any
-# request can land on any instance. 02_stateless.py measures that at the
-# wire.
-
-# TODO 5. open_case(subject) -> handle, and case_subject(handle) -> subject.
-#
-# The handle is the state. Later calls pass it as an ordinary argument
-# instead of the server remembering who you are.
-#
-# Write the two tools, then answer this in DECISIONS.md: what would the
-# server have had to hold between calls if there were no handle, and what
-# would that cost you when a second instance appears behind a load balancer?
-
-
-# --------------------------------------------------------------------------
 # TODO 4. The memory tools, over the wire. (MCP revision 2026-07-28, SDK
 # mcp==2.0.0rc1: tools are registered with @app.tool(), as in the smoke test.)
 # --------------------------------------------------------------------------
@@ -155,28 +90,30 @@ def forget(handle: str) -> bool:
 # that state into an argument the model can see.
 
 @app.tool()
-def open_case(subject: str) -> str:
-    """Open a case for one resident and return its handle ("case-...").
+def open_case(subject: str) -> dict:
+    """Open a case for one resident. Returns {"handle": "case-...", "key": ...}.
 
     Use this once at the start of ongoing work about a resident, then pass
-    the returned handle to later calls instead of expecting the server to
-    remember who you are. The server keeps nothing about you between calls.
-    The handle is the only way back to this case.
+    BOTH the handle and the key to later calls instead of expecting the
+    server to remember who you are. The server keeps nothing about you
+    between calls. The key is shown only this once and cannot be recovered,
+    so keep it; never put it in a message to the resident.
     """
-    return MemoryStore.load().open_case(subject)
+    handle, key = MemoryStore.load().open_case(subject)
+    return {"handle": handle, "key": key}
 
 
 @app.tool()
-def case_subject(handle: str) -> str:
-    """Return the resident a case handle belongs to.
+def case_subject(handle: str, key: str) -> str:
+    """Return the resident a case belongs to, given its handle and key.
 
-    Use this to turn a handle from open_case back into the subject for
+    Use this to turn a case from open_case back into the subject for
     remember() and recall(). Returns an empty string if the handle is
-    unknown, which means the case does not exist here (wrong, mistyped or
-    never opened), so do not guess a subject. Today anyone holding a handle
-    can read it: there is no authorization check yet (week 12 homework).
+    unknown OR the key is wrong: the two are deliberately indistinguishable,
+    so do not retry with guessed keys and do not guess a subject. Holding the
+    handle alone is not enough to read a case.
     """
-    return MemoryStore.load().subject_of(handle) or ""
+    return MemoryStore.load().subject_of(handle, key) or ""
 
 
 if __name__ == "__main__":

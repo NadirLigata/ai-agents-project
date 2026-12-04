@@ -1,0 +1,166 @@
+{
+  "model": "qwen2.5:7b",
+  "runs": 2,
+  "summary": {
+    "off": {
+      "tokens": 4288,
+      "model_calls": 12,
+      "resident_turns": 6,
+      "correct": 4,
+      "of": 6
+    },
+    "on": {
+      "tokens": 6400,
+      "model_calls": 14,
+      "resident_turns": 0,
+      "correct": 6,
+      "of": 6
+    }
+  },
+  "rows": [
+    {
+      "task": "M-01",
+      "memory": "off",
+      "tokens": 712,
+      "model_calls": 2,
+      "resident_turns": 1,
+      "recall_calls": 0,
+      "correct": false,
+      "capped": false,
+      "seconds": 421.4,
+      "answer": "Your usual day for bulky waste pickup is Thursday. The next collection for you will be on [next Thursday]. All communications will be in German as per your preference."
+    },
+    {
+      "task": "M-01",
+      "memory": "on",
+      "tokens": 1426,
+      "model_calls": 3,
+      "resident_turns": 0,
+      "recall_calls": 2,
+      "correct": true,
+      "capped": false,
+      "seconds": 155.2,
+      "answer": "Your bulky waste pickup is on Thursday, as usual. The address I have is 12 Rue de la Gare, Remerbaach. If you need any further assistance, feel free to ask."
+    },
+    {
+      "task": "M-02",
+      "memory": "off",
+      "tokens": 718,
+      "model_calls": 2,
+      "resident_turns": 1,
+      "recall_calls": 0,
+      "correct": true,
+      "capped": false,
+      "seconds": 34.7,
+      "answer": "The confirmation letter will be in German, and I will contact you via email."
+    },
+    {
+      "task": "M-02",
+      "memory": "on",
+      "tokens": 907,
+      "model_calls": 2,
+      "resident_turns": 0,
+      "recall_calls": 1,
+      "correct": true,
+      "capped": false,
+      "seconds": 62.1,
+      "answer": "The confirmation letter will be in German, as you prefer. I will contact you via the usual method, which is email. If you need to update your preferred contact method, please let me know."
+    },
+    {
+      "task": "M-03",
+      "memory": "off",
+      "tokens": 714,
+      "model_calls": 2,
+      "resident_turns": 1,
+      "recall_calls": 0,
+      "correct": true,
+      "capped": false,
+      "seconds": 54.0,
+      "answer": "Your usual collection day for waste in Remerbaach is Thursday. I've booked you the slot for this Thursday. All communications will be in German as per your preference."
+    },
+    {
+      "task": "M-03",
+      "memory": "on",
+      "tokens": 867,
+      "model_calls": 2,
+      "resident_turns": 0,
+      "recall_calls": 1,
+      "correct": true,
+      "capped": false,
+      "seconds": 22.9,
+      "answer": "Your usual collection slot for bulky waste is on Thursday."
+    },
+    {
+      "task": "M-01",
+      "memory": "off",
+      "tokens": 712,
+      "model_calls": 2,
+      "resident_turns": 1,
+      "recall_calls": 0,
+      "correct": false,
+      "capped": false,
+      "seconds": 53.5,
+      "answer": "Your usual day for bulky waste pickup is Thursday. The next collection for you will be on [next Thursday]. All communications will be in German as per your preference."
+    },
+    {
+      "task": "M-01",
+      "memory": "on",
+      "tokens": 1426,
+      "model_calls": 3,
+      "resident_turns": 0,
+      "recall_calls": 2,
+      "correct": true,
+      "capped": false,
+      "seconds": 92.0,
+      "answer": "Your bulky waste pickup is on Thursday, as usual. The address I have is 12 Rue de la Gare, Remerbaach. If you need any further assistance, feel free to ask."
+    },
+    {
+      "task": "M-02",
+      "memory": "off",
+      "tokens": 718,
+      "model_calls": 2,
+      "resident_turns": 1,
+      "recall_calls": 0,
+      "correct": true,
+      "capped": false,
+      "seconds": 27.4,
+      "answer": "The confirmation letter will be in German, and I will contact you via email."
+    },
+    {
+      "task": "M-02",
+      "memory": "on",
+      "tokens": 907,
+      "model_calls": 2,
+      "resident_turns": 0,
+      "recall_calls": 1,
+      "correct": true,
+      "capped": false,
+      "seconds": 29.4,
+      "answer": "The confirmation letter will be in German, as you prefer. I will contact you via the usual method, which is email. If you need to update your preferred contact method, please let me know."
+    },
+    {
+      "task": "M-03",
+      "memory": "off",
+      "tokens": 714,
+      "model_calls": 2,
+      "resident_turns": 1,
+      "recall_calls": 0,
+      "correct": true,
+      "capped": false,
+      "seconds": 42.4,
+      "answer": "Your usual collection day for waste in Remerbaach is Thursday. I've booked you the slot for this Thursday. All communications will be in German as per your preference."
+    },
+    {
+      "task": "M-03",
+      "memory": "on",
+      "tokens": 867,
+      "model_calls": 2,
+      "resident_turns": 0,
+      "recall_calls": 1,
+      "correct": true,
+      "capped": false,
+      "seconds": 26.9,
+      "answer": "Your usual collection slot for bulky waste is on Thursday."
+    }
+  ]
+}
