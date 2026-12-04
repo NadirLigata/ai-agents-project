@@ -82,6 +82,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--goldset", help="a gold set file, default: your own")
     ap.add_argument("--repeat", type=int, default=1,
                     help="batch only: how many times to run each case")
+    ap.add_argument("--limit", type=int,
+                    help="batch only: the first N gold cases (a smoke run; "
+                         "the full set takes hours on a CPU)")
     ap.add_argument("--stages", action="store_true",
                     help="list the stages and stop")
     args = ap.parse_args(argv)
@@ -92,6 +95,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.batch:
         goldset, source = load_goldset(args.goldset)
+        if args.limit:
+            goldset.cases = goldset.cases[:args.limit]
         print(f"gold set: {len(goldset.cases)} cases, {source}, "
               f"run {args.repeat} time(s), unattended\n")
         traces = pipeline.run_batch(goldset.cases, repeat=args.repeat,

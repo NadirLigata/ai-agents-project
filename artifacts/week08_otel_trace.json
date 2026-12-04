@@ -1,0 +1,149 @@
+[
+  {
+    "name": "run RB-2026-0042",
+    "parent": null,
+    "status": "UNSET",
+    "attributes": {},
+    "events": [],
+    "duration_ms": 108.67
+  },
+  {
+    "name": "gate.pause",
+    "parent": "run RB-2026-0042",
+    "status": "UNSET",
+    "attributes": {
+      "action": "submit_case",
+      "degraded": true,
+      "missing": [
+        "live handbook (answered from the cached copy)"
+      ]
+    },
+    "events": [],
+    "duration_ms": 104.84
+  },
+  {
+    "name": "node.gather",
+    "parent": "gate.pause",
+    "status": "UNSET",
+    "attributes": {},
+    "events": [
+      "search:fallback:x3"
+    ],
+    "duration_ms": 76.1
+  },
+  {
+    "name": "tool.search",
+    "parent": "node.gather",
+    "status": "ERROR",
+    "attributes": {
+      "attempt": 1,
+      "is_retry": false,
+      "is_fallback": false
+    },
+    "events": [
+      "exception",
+      "exception"
+    ],
+    "duration_ms": 23.08
+  },
+  {
+    "name": "tool.search",
+    "parent": "node.gather",
+    "status": "ERROR",
+    "attributes": {
+      "attempt": 2,
+      "is_retry": true,
+      "is_fallback": false
+    },
+    "events": [
+      "exception",
+      "exception"
+    ],
+    "duration_ms": 2.52
+  },
+  {
+    "name": "tool.search",
+    "parent": "node.gather",
+    "status": "ERROR",
+    "attributes": {
+      "attempt": 3,
+      "is_retry": true,
+      "is_fallback": false
+    },
+    "events": [
+      "exception",
+      "exception"
+    ],
+    "duration_ms": 2.83
+  },
+  {
+    "name": "fallback.keyword_fallback",
+    "parent": "node.gather",
+    "status": "UNSET",
+    "attributes": {
+      "attempt": 1,
+      "is_retry": false,
+      "is_fallback": true
+    },
+    "events": [],
+    "duration_ms": 0.02
+  },
+  {
+    "name": "node.price",
+    "parent": "gate.pause",
+    "status": "UNSET",
+    "attributes": {},
+    "events": [
+      "fees:ok:x2"
+    ],
+    "duration_ms": 13.04
+  },
+  {
+    "name": "tool.fees",
+    "parent": "node.price",
+    "status": "ERROR",
+    "attributes": {
+      "attempt": 1,
+      "is_retry": false,
+      "is_fallback": false
+    },
+    "events": [
+      "exception",
+      "exception"
+    ],
+    "duration_ms": 1.69
+  },
+  {
+    "name": "tool.fees",
+    "parent": "node.price",
+    "status": "UNSET",
+    "attributes": {
+      "attempt": 2,
+      "is_retry": true,
+      "is_fallback": false
+    },
+    "events": [],
+    "duration_ms": 0.09
+  },
+  {
+    "name": "node.draft",
+    "parent": "gate.pause",
+    "status": "UNSET",
+    "attributes": {},
+    "events": [
+      "draft:partial"
+    ],
+    "duration_ms": 0.4
+  },
+  {
+    "name": "gate.resume",
+    "parent": "run RB-2026-0042",
+    "status": "UNSET",
+    "attributes": {
+      "verdict": "approve",
+      "submitted": true
+    },
+    "events": [],
+    "duration_ms": 3.62
+  }
+]

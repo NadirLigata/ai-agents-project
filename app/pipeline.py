@@ -55,12 +55,26 @@ HELP_DESK = "Please telephone the help desk on 4796-2222."
 # its week 3 specialist prompt. Yours to change.
 AGENT_ROUTES = ("info",)
 
-# One policy per step, chosen in advance by consequence. The stub retry
-# module ignores them; week 8's honors them.
-SEARCH_POLICY = retry.StepPolicy(attempts=3, max_elapsed=3.0,
-                                 on_exhausted="degrade")
-AGENT_POLICY = retry.StepPolicy(attempts=2, max_elapsed=60.0,
-                                on_exhausted="degrade")
+# One policy per step, chosen in advance by consequence (DECISIONS.md,
+# week 8). Only transient errors are retried (retry.is_retryable): the
+# model server refusing a connection, timing out, 429 or 5xx. A model that
+# answers badly is not retried here; pydantic-ai and the week 2/3 parsers
+# already handle that inside the step.
+#
+# max_elapsed caps the whole ladder, and the ladder never starts a wait that
+# would overrun it. On this CPU a model call takes 20 s to 4 min, so the
+# caps are set so that a FAST failure (server down) gets a second try, and a
+# slow one (a 4-minute agent run that then failed) does not get repeated.
+SEARCH_POLICY = retry.StepPolicy(attempts=2, base_delay=0.5,
+                                 max_elapsed=40.0, on_exhausted="degrade")
+ROUTER_POLICY = retry.StepPolicy(attempts=2, base_delay=0.5,
+                                 max_elapsed=90.0, on_exhausted="degrade")
+EXTRACT_POLICY = retry.StepPolicy(attempts=2, base_delay=0.5,
+                                  max_elapsed=90.0, on_exhausted="escalate")
+PLAN_POLICY = retry.StepPolicy(attempts=2, base_delay=0.5,
+                               max_elapsed=90.0, on_exhausted="degrade")
+AGENT_POLICY = retry.StepPolicy(attempts=2, base_delay=1.0,
+                                max_elapsed=60.0, on_exhausted="degrade")
 
 
 @dataclass
@@ -216,9 +230,17 @@ def _submit(run: _Run, text: str, facts: list[str]) -> tuple[str, Outcome]:
     with run.rec.step("model", "extractor.extract") as s:
         if not _mark(s, extractor.extract, 2):
             run.models.add(_model_of(extractor.extract, SMALL.name))
-        record, meta = extractor.extract(run.client, extractor.SYSTEM, text)
+        res = retry.call_with_policy(extractor.extract, run.client,
+                                     extractor.SYSTEM, text,
+                                     policy=EXTRACT_POLICY)
+        if res.ok:
+            record, meta = res.value
+        else:
+            record, meta = None, {"error": res.attempts[-1].error}
+            run.missing.append("extractor")
         s.tokens(meta.get("prompt_tokens"), meta.get("completion_tokens"))
-        s.detail(valid=record is not None, error=meta.get("error"))
+        s.detail(valid=record is not None, error=meta.get("error"),
+                 tries=res.tries, outcome=res.outcome)
     if record is None:
         return ("I could not turn this message into a request, so nothing "
                 f"was logged. {HELP_DESK}"), "refused"
@@ -243,9 +265,21 @@ def _answer(run: _Run, text: str, facts: list[str]) -> tuple[str, Outcome]:
     with run.rec.step("model", "agents.make_plan") as s:
         if not _mark(s, agents.make_plan, 5):
             run.models.add(getattr(agents, "MODEL_NAME", LARGE.name))
-        plan = agents.make_plan(text)
-        plan_ok, problems = agents.validate_plan(plan)
-        s.detail(steps=len(plan.steps), plan_ok=plan_ok, problems=problems)
+        res = retry.call_with_policy(agents.make_plan, text,
+                                     policy=PLAN_POLICY)
+        if not res.ok:
+            s.detail(tries=res.tries, outcome=res.outcome,
+                     error=res.attempts[-1].error)
+            run.missing.append("planner")
+            run.notes["plan_error"] = res.attempts[-1].error
+        else:
+            plan = res.value
+            plan_ok, problems = agents.validate_plan(plan)
+            s.detail(steps=len(plan.steps), plan_ok=plan_ok,
+                     problems=problems, tries=res.tries)
+    if not res.ok:
+        return (f"I could not plan an answer to this right now. "
+                f"{HELP_DESK}"), "degraded"
     if not plan_ok:
         run.notes["plan_problems"] = problems
         return f"I could not plan an answer to this. {HELP_DESK}", "refused"
@@ -321,8 +355,17 @@ def _text(run: _Run, text: str, subject: str,
     with run.rec.step("model", "router.classify") as s:
         if not _mark(s, router.classify, 3):
             run.models.add(_model_of(router.classify, SMALL.name))
-        decision, meta = router.classify(run.client, text)
+        res = retry.call_with_policy(router.classify, run.client, text,
+                                     policy=ROUTER_POLICY)
+        if res.ok:
+            decision, meta = res.value
+        else:
+            # Degrade: no decision, so the week 3 policy layer applies its
+            # safe default route, and the trace says the router was missing.
+            decision, meta = None, {}
+            run.missing.append("router")
         s.tokens(meta.get("prompt_tokens"), meta.get("completion_tokens"))
+        s.detail(tries=res.tries, outcome=res.outcome)
     with run.rec.step("check", "router.apply_policy") as s:
         _mark(s, router.apply_policy, 3)
         routed = router.apply_policy(decision, text)

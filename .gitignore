@@ -5,3 +5,5 @@ __pycache__/
 .DS_Store
 *.zip
 app_skeleton/
+artifacts/*.sqlite
+artifacts/week08_side_effect.log
