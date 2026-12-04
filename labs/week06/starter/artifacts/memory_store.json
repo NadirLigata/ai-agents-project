@@ -1,0 +1,14 @@
+{
+  "facts": [
+    {
+      "subject": "A. Muller",
+      "kind": "language",
+      "text": "prefers German for letters",
+      "handle": "fact-edade2c96828",
+      "written_at": "2026-12-03T17:26:15+00:00"
+    }
+  ],
+  "cases": {
+    "case-5b9d3b5d49cd": "A. Muller"
+  }
+}
