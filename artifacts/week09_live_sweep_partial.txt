@@ -1,0 +1,7 @@
+DEGRADATION SWEEP, scored on all three amounts
+
+variant                   001      002      003      004      005     WRONG
+----------------------------------------------------------------------------------
+clean                   alarm       ok   refuse   refuse    alarm         0
+scale=0.6                  ok   refuse       ok   refuse       ok         0
+scale=0.4                  ok   refuse   refuse   refuse       ok         0

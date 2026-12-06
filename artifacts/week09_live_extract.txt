@@ -1,0 +1,16 @@
+doc        total read      truth     outcome      s  first check that fired
+----------------------------------------------------------------------------------------
+INV-001       1498.54    1498.54     correct  230.2  
+INV-002         851.0      851.0     correct  391.1  
+INV-003       1129.23    1129.23     correct  183.0  
+INV-004       2446.94    2446.94     correct  236.1  
+INV-005          None     823.68     refused 1602.8  transport: TimeoutError: timed out
+
+  correct 4, WRONG 0, caught 0, refused 1, false alarms 0  (of 5)
+  WRONG is the count of extractions that were incorrect and that
+  every check accepted. Those are the ones a human would have had
+  to open the image to find, and nobody opens ten thousand images.
+
+real	44m8.337s
+user	0m0.061s
+sys	0m0.078s

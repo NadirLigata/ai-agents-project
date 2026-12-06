@@ -1,0 +1,27 @@
+stage    week   status
+extract     2   built
+route       3   built
+agent       4   built
+plan        5   built
+memory      6   built
+mcp         6   built
+retry       8   built
+gate        8   built
+vision      9   built
+checks      9   built
+
+   0 ok       model     vision.read_group:identity   74987.1 ms
+   1 ok       model     vision.read_group:amounts    85319.2 ms
+   2 ok       check     checks.run_checks               16.2 ms
+   3 ok       check     checks.code_triage               0.2 ms
+   4 ok       approval  graph.request_approval        5591.0 ms
+
+Held for a person: the approval gate answered timeout (unattended:timeout-default).
+
+outcome  blocked
+case     adhoc-091e3e7f4e   week 9   model qwen3-vl:4b
+trace    efb4c7e1c6f5, appended to artifacts/traces.jsonl
+
+real	2m54.277s
+user	0m0.046s
+sys	0m0.030s
