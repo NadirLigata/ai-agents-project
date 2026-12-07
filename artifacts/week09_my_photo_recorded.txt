@@ -1,0 +1,12 @@
+variant                total     net     vat       s  outcome      checks fired
+------------------------------------------------------------------------------------------------
+clean                   2.84    2.84       -    1631  total ok+invented missing amount: vat; format: invoice number; format: currenc
+scale=0.6                  -       -       -     566  refused      missing amount: net, vat, total; format: invoice number; for
+scale=0.4                  -       -       -       0  refused      missing amount: net, vat, total; format: invoice number; for
+scale=0.4+jpeg=20          -       -       -       0  refused      missing amount: net, vat, total; format: invoice number; for
+scale=0.4+blur=1.0         -       -       -       0  refused      missing amount: net, vat, total; format: invoice number; for
+scale=0.4+rotate=4         -       -       -       0  refused      missing amount: net, vat, total; format: invoice number; for
+
+  truth: total 2.84 EUR; net, VAT, invoice number and purchase
+  order are not printed. A value in the net or vat column is a
+  number the model supplied, not one it read.

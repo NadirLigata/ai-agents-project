@@ -1,0 +1,7 @@
+variant                total     net     vat       s  outcome      checks fired
+------------------------------------------------------------------------------------------------
+clean                   2.84    2.84       -    1631  total ok+invented missing amount: vat; format: invoice number; format: currenc
+scale=0.6                  -       -       -    1466  refused      missing amount: net, vat, total; format: invoice number; for
+scale=0.4                  -       -       -    1800  refused      missing amount: net, vat, total; format: invoice number; for
+scale=0.4+jpeg=20          -       -       -    1800  refused      missing amount: net, vat, total; format: invoice number; for
+scale=0.4+blur=1.0         -       -       -    1800  refused      missing amount: net, vat, total; format: invoice number; for

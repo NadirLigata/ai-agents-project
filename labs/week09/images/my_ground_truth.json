@@ -1,0 +1,18 @@
+{
+  "note": "Read by hand off the paper receipt. A supermarket till receipt, photographed on a phone, payment block redacted before commit. Fields not printed on the receipt are null.",
+  "documents": [
+    {
+      "document_id": "MY-001",
+      "file": "MY-001.jpg",
+      "kind": "till receipt, Delhaize Belval, Esch-sur-Alzette, 07/12/2026",
+      "invoice_number": null,
+      "purchase_order": null,
+      "currency": "EUR",
+      "net_amount": null,
+      "vat_amount": null,
+      "total_amount": 2.84,
+      "lines": [["250GR DLL CHOCO AS", 1.99], ["50C EAU TROP CRIST", 0.85]],
+      "traps": "No VAT breakdown and no invoice number are printed. The footer reads 'GS: 2,84 NS: 2,84', which a reader can take for gross and net, giving VAT 0. Food in Luxembourg is at 3 percent VAT, not the 17 percent the checks expect."
+    }
+  ]
+}

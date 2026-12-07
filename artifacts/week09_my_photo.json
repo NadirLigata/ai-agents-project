@@ -1,0 +1,140 @@
+{
+  "doc": "MY-001",
+  "rows": [
+    {
+      "variant": "clean",
+      "fields": {
+        "invoice_number": "p-25 C-114 T-7091",
+        "purchase_order": null,
+        "currency": null,
+        "net_amount": "2,84",
+        "vat_amount": null,
+        "total_amount": "2,84"
+      },
+      "failures": [],
+      "parsed": {
+        "net": 2.84,
+        "vat": null,
+        "total": 2.84
+      },
+      "outcome": "total ok+invented",
+      "invented": [
+        "net"
+      ],
+      "fired": [
+        "missing amount: vat",
+        "format: invoice number",
+        "format: currency"
+      ],
+      "seconds": 1630.6
+    },
+    {
+      "variant": "scale=0.6",
+      "fields": {
+        "invoice_number": "P-25 C-114 T-7091",
+        "purchase_order": "05",
+        "currency": "EUR"
+      },
+      "failures": [
+        "amounts: not recorded"
+      ],
+      "parsed": {
+        "net": null,
+        "vat": null,
+        "total": null
+      },
+      "outcome": "refused",
+      "invented": [],
+      "fired": [
+        "missing amount: net, vat, total",
+        "format: invoice number",
+        "format: purchase order"
+      ],
+      "seconds": 565.5
+    },
+    {
+      "variant": "scale=0.4",
+      "fields": {},
+      "failures": [
+        "identity: not recorded",
+        "amounts: not recorded"
+      ],
+      "parsed": {
+        "net": null,
+        "vat": null,
+        "total": null
+      },
+      "outcome": "refused",
+      "invented": [],
+      "fired": [
+        "missing amount: net, vat, total",
+        "format: invoice number",
+        "format: currency"
+      ],
+      "seconds": 0.0
+    },
+    {
+      "variant": "scale=0.4+jpeg=20",
+      "fields": {},
+      "failures": [
+        "identity: not recorded",
+        "amounts: not recorded"
+      ],
+      "parsed": {
+        "net": null,
+        "vat": null,
+        "total": null
+      },
+      "outcome": "refused",
+      "invented": [],
+      "fired": [
+        "missing amount: net, vat, total",
+        "format: invoice number",
+        "format: currency"
+      ],
+      "seconds": 0.0
+    },
+    {
+      "variant": "scale=0.4+blur=1.0",
+      "fields": {},
+      "failures": [
+        "identity: not recorded",
+        "amounts: not recorded"
+      ],
+      "parsed": {
+        "net": null,
+        "vat": null,
+        "total": null
+      },
+      "outcome": "refused",
+      "invented": [],
+      "fired": [
+        "missing amount: net, vat, total",
+        "format: invoice number",
+        "format: currency"
+      ],
+      "seconds": 0.0
+    },
+    {
+      "variant": "scale=0.4+rotate=4",
+      "fields": {},
+      "failures": [
+        "identity: not recorded",
+        "amounts: not recorded"
+      ],
+      "parsed": {
+        "net": null,
+        "vat": null,
+        "total": null
+      },
+      "outcome": "refused",
+      "invented": [],
+      "fired": [
+        "missing amount: net, vat, total",
+        "format: invoice number",
+        "format: currency"
+      ],
+      "seconds": 0.0
+    }
+  ]
+}
