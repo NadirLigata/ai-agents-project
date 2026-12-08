@@ -197,6 +197,16 @@ class _Run:
         self.missing: list[str] = []
         self.notes: dict[str, Any] = {}
 
+    def flag(self, reason: str) -> None:
+        """Say in the trace why this run did not end ok (week 10).
+
+        A run that stops without saying why looks the same as one that
+        stopped for nothing, and nothing downstream can route it. Only a
+        concrete cause is ever flagged, so a stop with no known cause stays
+        unflagged and the predictability gate still catches it.
+        """
+        self.notes.setdefault("flags", []).append(reason)
+
 
 # --------------------------------------------------------------------------
 # The stages, in the order a request meets them
@@ -222,6 +232,9 @@ def _gate(run: _Run, payload: dict) -> dict:
                                           unattended=run.unattended)
         s.detail(action=payload["action"],
                  verdict=decision.get("verdict"), by=decision.get("by"))
+    if decision.get("verdict") not in ("approve", "edit"):
+        run.flag(f"approval: {decision.get('verdict')} "
+                 f"({decision.get('by')})")
     return decision
 
 
@@ -242,6 +255,7 @@ def _submit(run: _Run, text: str, facts: list[str]) -> tuple[str, Outcome]:
         s.detail(valid=record is not None, error=meta.get("error"),
                  tries=res.tries, outcome=res.outcome)
     if record is None:
+        run.flag("extractor: no valid record")
         return ("I could not turn this message into a request, so nothing "
                 f"was logged. {HELP_DESK}"), "refused"
 
@@ -278,10 +292,12 @@ def _answer(run: _Run, text: str, facts: list[str]) -> tuple[str, Outcome]:
             s.detail(steps=len(plan.steps), plan_ok=plan_ok,
                      problems=problems, tries=res.tries)
     if not res.ok:
+        run.flag("planner: no plan after retries")
         return (f"I could not plan an answer to this right now. "
                 f"{HELP_DESK}"), "degraded"
     if not plan_ok:
         run.notes["plan_problems"] = problems
+        run.flag(f"planner: plan failed {len(problems)} check(s)")
         return f"I could not plan an answer to this. {HELP_DESK}", "refused"
 
     question = text
@@ -309,8 +325,10 @@ def _answer(run: _Run, text: str, facts: list[str]) -> tuple[str, Outcome]:
                      saw_injection=result.saw_injection)
     if result is None or not res.ok:
         run.missing.append("agent")
+        run.flag("agent: no answer after retries")
         return f"I could not answer this right now. {HELP_DESK}", "degraded"
     if agent_stub:
+        run.flag("agent: stub")
         return result.answer, "refused"
 
     with run.rec.step("check", "agents.review") as s:
@@ -319,9 +337,11 @@ def _answer(run: _Run, text: str, facts: list[str]) -> tuple[str, Outcome]:
         s.detail(verdict=verdict.decision if verdict else None,
                  reason=verdict.reason if verdict else None)
     if verdict is not None and verdict.decision == "reject":
+        run.flag("review: rejected")
         return (f"I have a draft answer but it did not pass review. "
                 f"{HELP_DESK}"), "blocked"
     if result.cap_fired:
+        run.flag("agent: step cap fired")
         return result.answer, "degraded"
     return result.answer, "ok"
 
@@ -334,6 +354,8 @@ def _specialist(run: _Run, route: str, text: str) -> tuple[str, Outcome]:
         answer, meta = router.respond(run.client,
                                       routes.SPECIALISTS.get(route, ""), text)
         s.tokens(meta.get("prompt_tokens"), meta.get("completion_tokens"))
+    if stubbed:
+        run.flag(f"specialist {route}: stub")
     return answer, "refused" if stubbed else "ok"
 
 
@@ -401,6 +423,7 @@ def _image(run: _Run, text: str, image: Path) -> tuple[str, Outcome]:
                 fields.update(result.fields)
     run.notes["call_failures"] = failures
     if not fields:
+        run.flag("vision: no field could be read")
         return f"I could not read this image. {HELP_DESK}", "refused"
 
     with run.rec.step("check", "checks.run_checks") as s:
@@ -483,6 +506,10 @@ def run_batch(cases, repeat: int = 1, week: int | None = None,
     traces = []
     for _ in range(repeat):
         for case in cases:
+            # Week 9 gold cases carry their image in `expected`, because the
+            # GoldCase contract has no image field of its own.
+            expected = case.expected if isinstance(case.expected, dict) else {}
             traces.append(handle(case.question, case_id=case.case_id,
+                                 image=expected.get("image"),
                                  week=week, unattended=True, path=path))
     return traces
