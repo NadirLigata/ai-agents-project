@@ -1,0 +1,20 @@
+16:59:45 start: 17 cases ['Q02', 'Q03', 'Q04', 'Q05', 'Q06', 'Q07', 'Q08', 'Q09', 'Q10', 'Q11', 'Q12', 'W9-INV-001', 'W9-INV-002', 'W9-INV-003', 'W9-INV-004', 'W9-INV-005', 'W9-MY-001']
+17:05:03 Q02 try 1: rc 0, ok, 317 s, ollama up
+17:07:06 Q03 try 1: rc 0, ok, 123 s, ollama up
+17:09:34 Q04 try 1: rc 0, ok, 149 s, ollama up
+17:12:04 Q05 try 1: rc 0, ok, 149 s, ollama up
+17:14:11 Q06 try 1: rc 0, ok, 127 s, ollama up
+17:16:54 Q07 try 1: rc 0, degraded, 163 s, ollama up
+17:19:30 Q08 try 1: rc 0, ok, 155 s, ollama up
+17:21:36 Q09 try 1: rc 0, ok, 126 s, ollama up
+17:24:06 Q10 try 1: rc 0, ok, 150 s, ollama up
+17:26:05 Q11 try 1: rc 0, ok, 118 s, ollama up
+17:27:52 Q12 try 1: rc 0, ok, 108 s, ollama up
+17:36:34 W9-INV-001 try 1: rc 0, blocked, 521 s, ollama up
+17:41:59 W9-INV-002 try 1: rc 0, ok, 325 s, ollama up
+17:47:50 W9-INV-003 try 1: rc 0, blocked, 351 s, ollama up
+17:53:59 W9-INV-004 try 1: rc 0, blocked, 369 s, ollama up
+17:58:55 W9-INV-005 try 1: rc 0, ok, 295 s, ollama up
+11:38:57 start: 1 cases ['W9-MY-001']
+12:01:56 W9-MY-001 try 1: rc 0, blocked, 1378 s, ollama up
+12:01:56 done, still missing: []

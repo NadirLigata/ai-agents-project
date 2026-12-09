@@ -1,0 +1,7 @@
+python labs/week10/starter/ragas_metrics.py, 2026-12-09, qwen3:4b-instruct via Ollama, ragas 0.4.4, 227 s wall clock
+
+answer                faithfulness
+----------------------------------
+grounded                      1.00
+one invented fee              0.50
+wholly invented               0.00
