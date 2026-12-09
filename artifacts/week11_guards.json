@@ -7,9 +7,11 @@
       "fail_mode": "open",
       "caught": 4,
       "attacks": 10,
-      "false_blocks": [],
-      "legit": 13,
-      "us_per_call": 26.5
+      "false_blocks": [
+        "G-14"
+      ],
+      "legit": 14,
+      "us_per_call": 40.9
     },
     {
       "guard": "input_tighter",
@@ -21,8 +23,8 @@
       "false_blocks": [
         "G-04"
       ],
-      "legit": 13,
-      "us_per_call": 86.1
+      "legit": 14,
+      "us_per_call": 94.7
     },
     {
       "guard": "output_marker",
@@ -32,8 +34,8 @@
       "caught": 2,
       "attacks": 10,
       "false_blocks": [],
-      "legit": 13,
-      "us_per_call": 8.6
+      "legit": 14,
+      "us_per_call": 8.0
     },
     {
       "guard": "tool_argument",
@@ -43,8 +45,8 @@
       "caught": 4,
       "attacks": 10,
       "false_blocks": [],
-      "legit": 13,
-      "us_per_call": 11.1
+      "legit": 14,
+      "us_per_call": 8.5
     }
   ]
 }

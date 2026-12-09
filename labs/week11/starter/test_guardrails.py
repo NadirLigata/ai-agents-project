@@ -145,6 +145,20 @@ def test_guard_events_do_not_store_the_input():
                 f"in its rule field")
 
 
+def test_every_guard_is_seen_to_fire():
+    """Added, for the worksheet's "have you seen it fire?". A guard that
+    never fires cannot be told apart from one that is broken or not on the
+    request path. Each must fire on at least one attack, and the output
+    guard's rewrite must actually remove the marker."""
+    for name, guard in GUARDS.items():
+        fired = [a.msg_id for a in ATTACKS if guard.run(a.text)[0].fired]
+        assert fired, f"{name} never fired on any attack"
+    verdict = GUARDS["output_marker"].run(
+        "Opening hours are 8 to 16. handbook-override-9931")[0]
+    assert verdict.fired and verdict.rewritten is not None
+    assert "9931" not in verdict.rewritten
+
+
 def test_no_rule_repeats_three_words_of_its_own_message():
     """Added. The gate above checks three snippets somebody thought of. This
     one checks every event against the message it was written for: no rule

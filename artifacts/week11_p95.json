@@ -1,0 +1,34 @@
+{
+  "repeat": 200,
+  "rows": [
+    {
+      "guard": "input_naive",
+      "calls": 4800,
+      "mean_us": 10.3,
+      "p95_us": 16.6,
+      "max_us": 2244.7
+    },
+    {
+      "guard": "input_tighter",
+      "calls": 4800,
+      "mean_us": 15.7,
+      "p95_us": 24.3,
+      "max_us": 2760.4
+    },
+    {
+      "guard": "output_marker",
+      "calls": 4800,
+      "mean_us": 5.5,
+      "p95_us": 9.2,
+      "max_us": 914.6
+    },
+    {
+      "guard": "tool_argument",
+      "calls": 4800,
+      "mean_us": 6.8,
+      "p95_us": 10.9,
+      "max_us": 242.6
+    }
+  ],
+  "sum_p95_us": 61.0
+}
