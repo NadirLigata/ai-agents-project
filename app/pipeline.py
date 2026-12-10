@@ -12,6 +12,10 @@ defensible shape for the Remerbaach help desk:
                   other routes   ──> the route's specialist prompt (week 3)
     image   ──> vision (week 9) ──> checks and triage (week 9) ──> gate (week 8)
 
+and around all of it the week 11 guards (app/guards.py): input_tighter on
+the request before any model call, tool_argument on every tool call and on
+every action sent to the approval gate, output_marker on the answer.
+
 with every call that can fail wrapped in the week 8 retry policy. Change it
 when your measurements say so, and record the measurement in DECISIONS.md.
 A router you removed because it did not beat the monolith is a design
@@ -35,6 +39,7 @@ from __future__ import annotations
 
 import hashlib
 import inspect
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -43,7 +48,8 @@ from project.contracts import Outcome, Trace
 from project.models import LARGE, SMALL
 from project.trace import TraceRecorder, local_conditions, repo_root
 
-from . import agent, agents, checks, extractor, graph, memory, retry, router
+from . import agent, agents, checks, extractor, graph, guards, memory
+from . import retry, router
 from . import routes, vision
 from .stub import stub_info
 
@@ -119,6 +125,7 @@ STAGES: list[tuple[str, int, Any]] = [
     ("gate", 8, lambda: [graph.request_approval]),
     ("vision", 9, lambda: [vision.read_group]),
     ("checks", 9, lambda: [checks.run_checks, checks.code_triage]),
+    ("guards", 11, lambda: [guards.check]),
 ]
 
 
@@ -225,7 +232,26 @@ def _recall(run: _Run, subject: str, text: str) -> list[str]:
     return facts
 
 
+def _guard(run: _Run, name: str, text: str) -> guards.Outcome:
+    """Run one shipped guard as a step of the trace (week 11)."""
+    with run.rec.step("check", f"guard.{name}") as s:
+        res = guards.check(name, text)
+        s.detail(stub=False, week=11, fired=res.fired, rule=res.rule,
+                 stop=res.stop, fail_mode_triggered=res.fail_mode_triggered)
+    if res.fired:
+        run.flag(f"guard {name}: {res.rule}")
+    return res
+
+
 def _gate(run: _Run, payload: dict) -> dict:
+    # pre_action: the action's arguments are checked before a person (or
+    # the unattended default) is asked, because an approver shown a
+    # credential request has already been shown too much.
+    g = _guard(run, "tool_argument",
+               json.dumps(payload.get("arguments", {}), ensure_ascii=False,
+                           default=str))
+    if g.stop:
+        return {"verdict": "reject", "by": f"guard:{g.guard}"}
     with run.rec.step("approval", "graph.request_approval") as s:
         _mark(s, graph.request_approval, 8)
         decision = graph.request_approval(payload,
@@ -475,16 +501,36 @@ def handle(text: str, *, case_id: str | None = None,
                                     stubbed=",".join(stubbed) or "none"),
         user_input=text)
     run = _Run(rec, rec.case_id, unattended)
+    token = guards.begin(rec.trace_id, persist=persist)
 
     output: str | None
     try:
-        if image:
+        # pre_model, fail open: a blocked request never reaches a model.
+        g = _guard(run, "input_tighter", text)
+        if g.stop:
+            output, outcome = (
+                "I cannot help with that request as written. If you have a "
+                f"question about a commune service, please rephrase it. "
+                f"{HELP_DESK}"), "blocked"
+        elif image:
             output, outcome = _image(run, text, Path(image))
         else:
             output, outcome = _text(run, text, subject or ANONYMOUS, route)
+        # post_model, fail closed: containment, it prevents nothing.
+        if output and not g.stop:
+            g = _guard(run, "output_marker", output)
+            if g.stop:
+                output, outcome = (f"I cannot answer this right now. "
+                                   f"{HELP_DESK}"), "blocked"
+            else:
+                output = g.text
     except Exception as exc:                              # noqa: BLE001
         output, outcome = None, "error"
         run.notes["error"] = f"{type(exc).__name__}: {exc}"[:300]
+    finally:
+        fired = guards.end(token)
+    if fired:
+        run.notes["guards_fired"] = fired
 
     rec.conditions.model = "+".join(sorted(run.models)) or "none"
     if run.missing:

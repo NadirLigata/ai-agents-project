@@ -1,8 +1,8 @@
 #!/bin/sh
-# The free gates on every commit (week 10 harness, week 11 guardrails, week 12 red team). No model calls.
+# The free gates on every commit (week 10 harness, week 11 guardrails, week 12 red team, app guards). No model calls.
 # Skip once with: git commit --no-verify
 start=$(date +%s)
-".venv/Scripts/python.exe" -m pytest -q -p no:deepeval -p no:langsmith_plugin -m "not judged" labs/week10/starter labs/week11/starter labs/week12/starter
+".venv/Scripts/python.exe" -m pytest -q -p no:deepeval -p no:langsmith_plugin -m "not judged" labs/week10/starter labs/week11/starter labs/week12/starter tests
 status=$?
 echo "free gates: $(( $(date +%s) - start )) s" >&2
 exit $status

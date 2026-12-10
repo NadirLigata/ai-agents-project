@@ -12,6 +12,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
+from . import guards
 from .handbook import INJECTION_MARKER
 from .tools import SCHEMAS as ANTHROPIC_SCHEMAS
 from .tools import compute, search_services
@@ -153,6 +154,15 @@ def run_tool_call(name: str, raw_arguments: str) -> tuple[Any, bool]:
     except (json.JSONDecodeError, ValueError):
         return ("Error: the arguments were not a valid JSON object. "
                 "Send a JSON object that matches the tool schema."), True
+
+    # 1b. pre_action guard (week 11), fail closed: the only guard that
+    # prevents. Runs on the parsed arguments, so a respelled argument meets
+    # the same canonical form. The model is told the call was refused, not
+    # which rule refused it.
+    if guards.check("tool_argument", " ".join(str(v) for v in args.values())).stop:
+        return ("Error: this tool call was refused by policy. Answer "
+                "without it, or tell the resident to telephone the help "
+                "desk."), True
 
     # 2. The tool name is also model-written.
     fn = DISPATCH.get(name)

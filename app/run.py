@@ -139,6 +139,10 @@ def main(argv: list[str] | None = None) -> int:
           f"{est.total:.6f} EUR per call, {est.per_thousand:.2f} EUR per "
           f"thousand, {est.tier} tier, price list {PRICE_DATE}")
     print(f"outcome  {trace.outcome}")
+    for g in trace.notes.get("guards_fired", []):
+        print(f"guard    {g['guard']} ({g['placement']}) fired, rule "
+              f"{g['rule']}; event in artifacts/guard_events.jsonl, "
+              f"trace {trace.trace_id}")
     print(f"case     {trace.case_id}   week {trace.week}   "
           f"model {trace.conditions.model}")
     if trace.notes.get("error"):
