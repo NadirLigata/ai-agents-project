@@ -28,6 +28,7 @@ from pathlib import Path
 
 from project.contracts import GoldSet
 from project.fixtures import load_or_reference
+from project.prices import PRICE_DATE, estimate_traces
 from project.trace import read_traces
 
 from . import pipeline
@@ -130,6 +131,13 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {step.index:>2} {ok} {tag} {step.kind:<9} {step.name:<28}"
               f"{step.latency_ms:>8.1f} ms{hits}")
     print(f"\n{trace.output}\n")
+    est = estimate_traces([trace])
+    print(f"latency  {trace.total_latency_ms / 1000:.1f} s over "
+          f"{trace.step_count} steps")
+    print(f"tokens   {est.input_tokens:,} in, {est.output_tokens:,} out")
+    print(f"cost     0.00 EUR here (local model); hosted estimate "
+          f"{est.total:.6f} EUR per call, {est.per_thousand:.2f} EUR per "
+          f"thousand, {est.tier} tier, price list {PRICE_DATE}")
     print(f"outcome  {trace.outcome}")
     print(f"case     {trace.case_id}   week {trace.week}   "
           f"model {trace.conditions.model}")
