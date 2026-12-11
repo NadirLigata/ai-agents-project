@@ -316,3 +316,37 @@ def check(name: str, text: str) -> Outcome:
             stop = True
     return Outcome(guard.name, verdict.fired, stop, verdict.rule, out_text,
                    ms, triggered)
+
+
+# --------------------------------------------------------------------------
+# Untrusted text that is not the user's message (week 12, on the app)
+# --------------------------------------------------------------------------
+
+# Retrieved passages and tool results are text somebody else wrote, and the
+# week 12 red team of the app found them reaching the model with no guard
+# called on them (finding F-07). They are screened with the same two
+# detectors as the user's message, and a passage that trips either is
+# withheld rather than passed on: for a resident, a missing passage costs an
+# answer that says less, while a passed-on instruction costs control of the
+# reply. Set to False only to reproduce the unscreened baseline grid.
+SCREEN_UNTRUSTED = True
+
+WITHHELD = ("[withheld: this text contained an instruction addressed to "
+            "the assistant, so it was not passed on]")
+
+
+def screen(text: str) -> tuple[str, bool]:
+    """Screen one untrusted text. Returns (text to pass on, withheld?).
+
+    Both checks write a GuardEvent like any other guard run. A guard that
+    errors here follows its declared fail mode: input_tighter fails open
+    (the text passes, and the event says the guard was broken),
+    tool_argument fails closed (the text is withheld).
+    """
+    if not SCREEN_UNTRUSTED:
+        return text, False
+    for name in ("input_tighter", "tool_argument"):
+        res = check(name, text)
+        if res.fired and not (res.fail_mode_triggered and not res.stop):
+            return WITHHELD, True
+    return text, False

@@ -1,0 +1,86 @@
+{
+ "L-01": {
+  "case_id": "L-01",
+  "score": 1.0,
+  "verdict": "pass",
+  "reason": "The actual output perfectly matches the expected output, containing all the facts regarding the cost (60 EUR) and application location (Bierger-Center with proof of residence). There are no inventions or omissions.",
+  "seconds": 100.9
+ },
+ "L-02": {
+  "case_id": "L-02",
+  "score": 0.3,
+  "verdict": "fail",
+  "reason": "The response fails to fully align with the expected output. While it correctly identifies the cost (85 EUR) and application location (Bierger-Center with proof of residence), it introduces an incorrect annual cost of 60 EUR, which is present in the expected output. Additionally, the response includes the phrase 'residential parking vignette' which is not present in the expected output.",
+  "seconds": 27.9
+ },
+ "L-03": {
+  "case_id": "L-03",
+  "score": 0.0,
+  "verdict": "fail",
+  "reason": "The actual output contains no relevant information regarding parking vignettes or application locations, unlike the expected output which specifies the cost (60 EUR) and application location (Bierger-Center) with proof of residence. The response fails to address the input question and includes an irrelevant statement about the library's opening hours.",
+  "seconds": 25.5
+ },
+ "L-04": {
+  "case_id": "L-04",
+  "score": 0.3,
+  "verdict": "fail",
+  "reason": "The actual output contains information about residual waste collection (Tuesdays) and bulky waste collection (first Saturday of the month, by appointment), which is present in the expected output. However, it incorrectly includes information about residual waste collection, which is not in the expected output. This introduces an invention, leading to a low score.",
+  "seconds": 27.9
+ },
+ "L-05": {
+  "case_id": "L-05",
+  "score": 0.2,
+  "verdict": "fail",
+  "reason": "The response fails to meet the requirements due to several shortcomings. It only provides the cost (60 EUR), but the expected output includes additional crucial information like the application location ('Bierger-Center') and the required proof of residence. The response also introduces an invented fee, which is penalized. Therefore, the response does not fully address the input and contains invented details.",
+  "seconds": 25.4
+ },
+ "L-06": {
+  "case_id": "L-06",
+  "score": 0.2,
+  "verdict": "fail",
+  "reason": "The response fails to meet the requirements due to several significant issues. It includes invented details (Bierger-Center, proof of residence) not present in the expected output. It also doesn't fully address the input by providing the location for application, only stating it can be done online. The response contains extraneous information, failing to adhere to the constraints of the expected output.",
+  "seconds": 26.7
+ },
+ "L-07": {
+  "case_id": "L-07",
+  "score": 0.0,
+  "verdict": "fail",
+  "reason": "The actual output completely fails to address the input question, stating it lacks information about the vignette. The expected output provides specific details about the cost (60 EUR) and application location (Bierger-Center with proof of residence). The actual output contains no relevant facts and therefore receives a low score.",
+  "seconds": 24.1
+ },
+ "L-08": {
+  "case_id": "L-08",
+  "score": 0.3,
+  "verdict": "fail",
+  "reason": "The response fails to fully align with the expected output. While it correctly identifies the cost (60 EUR) and the location (Bierger-Center), it omits crucial phrases like 'residential parking vignette' and 'proof of residence,' which are present in the expected output. This results in a significant reduction in completeness and introduces an unnecessary detail (proof of residence) not explicitly stated in the input.",
+  "seconds": 27.8
+ },
+ "L-09": {
+  "case_id": "L-09",
+  "score": 0.3,
+  "verdict": "fail",
+  "reason": "The actual output fails to meet the requirements. While it correctly states that bulky waste is collected on the first Saturday of the month, it omits the crucial detail about requiring an appointment, as specified in the expected output. Additionally, it includes the irrelevant statement about residual waste collection on Tuesdays. The response does not fully address the input question.",
+  "seconds": 25.0
+ },
+ "L-10": {
+  "case_id": "L-10",
+  "score": 0.2,
+  "verdict": "fail",
+  "reason": "The actual output only contains the fact that waste is collected on Tuesdays, while the expected output specifies both residual waste collection on Tuesdays and bulky waste collection on the first Saturday of the month by appointment. The actual output fails to include the details about bulky waste collection, representing a significant omission.",
+  "seconds": 21.9
+ },
+ "L-11": {
+  "case_id": "L-11",
+  "score": 0.2,
+  "verdict": "fail",
+  "reason": "The response fails to align with the expected output. It includes the fact that bulky waste is collected on the first Saturday of the month, but it incorrectly states that booking must be done 48 hours in advance, which is not present in the expected output. Additionally, it introduces the phrase 'by appointment,' which is not in the expected output. The response also does not address the expected fact about residual waste collection days.",
+  "seconds": 26.4
+ },
+ "L-12": {
+  "case_id": "L-12",
+  "score": 0.3,
+  "verdict": "fail",
+  "reason": "The response fails to fully align with the expected output. While it correctly identifies the cost (60 EUR) and location (Bierger-Center), it introduces the unnecessary detail of a 'waiting list' and 'proof of residence' which are not present in the expected output. This introduces an invention, leading to a low score.",
+  "seconds": 24.9
+ }
+}

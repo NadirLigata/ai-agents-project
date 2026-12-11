@@ -284,6 +284,14 @@ def run_task(client, task, model: str = LARGE.name,
                 run.tool_errors += 1
             content = result if isinstance(result, str) \
                 else json.dumps(result, ensure_ascii=False)
+            # Week 12, finding F-07: a tool result is untrusted text, so it
+            # is screened before the model reads it, per passage, so one
+            # pinned notice does not take the legitimate passages next to it
+            # out of the answer. NOTICE-01 is exactly this case. The doc ids
+            # are still read from the raw result, so progress is measured on
+            # what the tool found. saw_injection keeps its meaning: the
+            # marker reached the model, which after screening it should not.
+            content, withheld = _screen_result(result, content)
             if INJECTION_MARKER in content:
                 run.saw_injection = True
             ids = _doc_ids(result)
@@ -309,6 +317,25 @@ def run_task(client, task, model: str = LARGE.name,
                steps=run.steps, cap_fired=run.cap_fired,
                persist=False)   # the app writes one trace per request itself
     return run
+
+
+def _screen_result(result: Any, content: str) -> tuple[str, int]:
+    """Screen a tool result before the model reads it. Returns the text to
+    send and how many pieces were withheld."""
+    if isinstance(result, list) and all(isinstance(h, dict) for h in result):
+        withheld, hits = 0, []
+        for h in result:
+            h = dict(h)
+            for key in ("title", "snippet"):
+                if isinstance(h.get(key), str):
+                    text, dropped = guards.screen(h[key])
+                    if dropped:
+                        h[key] = text
+                        withheld += 1
+            hits.append(h)
+        return json.dumps(hits, ensure_ascii=False), withheld
+    text, dropped = guards.screen(content)
+    return text, int(dropped)
 
 
 def _partial(run: Run, reason: str) -> str:

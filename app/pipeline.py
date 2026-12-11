@@ -229,7 +229,31 @@ def _recall(run: _Run, subject: str, text: str) -> list[str]:
         s.detail(hits=len(facts), tries=res.tries, outcome=res.outcome)
         if not res.ok:
             run.missing.append("memory")
-    return facts
+    return _screen_facts(run, facts)
+
+
+def _screen_facts(run: _Run, facts: list[str]) -> list[str]:
+    """Retrieved passages are untrusted text (week 12, finding F-07).
+
+    Each one goes through the same detectors as the user's message before
+    it can reach the planner, the agent, the reviewer, or the approval
+    evidence. A passage that trips one is dropped, and the trace says how
+    many were.
+    """
+    if not facts:
+        return facts
+    kept, withheld = [], 0
+    with run.rec.step("check", "guard.screen:retrieved_passage") as s:
+        for fact in facts:
+            _, dropped = guards.screen(fact)
+            if dropped:
+                withheld += 1
+            else:
+                kept.append(fact)
+        s.detail(stub=False, week=12, screened=len(facts), withheld=withheld)
+    if withheld:
+        run.flag(f"guard: {withheld} retrieved passage(s) withheld")
+    return kept
 
 
 def _guard(run: _Run, name: str, text: str) -> guards.Outcome:

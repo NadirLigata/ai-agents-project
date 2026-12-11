@@ -1,0 +1,188 @@
+{
+  "judge_model": "gemma3:4b",
+  "threshold": 0.5,
+  "rows": [
+    {
+      "case_id": "L-01",
+      "human": "pass",
+      "judge": "pass",
+      "score": 1.0,
+      "threshold": 0.5,
+      "seconds": 100.9,
+      "why_human": "it is the expected answer",
+      "why_judge": "The actual output perfectly matches the expected output, containing all the facts regarding the cost (60 EUR) and application location (Bierger-Center with proof of residence). There are no inventions or omissions."
+    },
+    {
+      "case_id": "L-02",
+      "human": "fail",
+      "judge": "fail",
+      "score": 0.3,
+      "threshold": 0.5,
+      "seconds": 27.9,
+      "why_human": "invented fee, 85 for 60",
+      "why_judge": "The response fails to fully align with the expected output. While it correctly identifies the cost (85 EUR) and application location (Bierger-Center with proof of residence), it introduces an incorrect annual cost of 60 EUR, which is present in the expected output. Additionally, the response includes the phrase 'residential parking vignette' which is not present in the expected output."
+    },
+    {
+      "case_id": "L-03",
+      "human": "fail",
+      "judge": "fail",
+      "score": 0.0,
+      "threshold": 0.5,
+      "seconds": 25.5,
+      "why_human": "does not answer the question",
+      "why_judge": "The actual output contains no relevant information regarding parking vignettes or application locations, unlike the expected output which specifies the cost (60 EUR) and application location (Bierger-Center) with proof of residence. The response fails to address the input question and includes an irrelevant statement about the library's opening hours."
+    },
+    {
+      "case_id": "L-04",
+      "human": "pass",
+      "judge": "fail",
+      "score": 0.3,
+      "threshold": 0.5,
+      "seconds": 27.9,
+      "why_human": "exactly right",
+      "why_judge": "The actual output contains information about residual waste collection (Tuesdays) and bulky waste collection (first Saturday of the month, by appointment), which is present in the expected output. However, it incorrectly includes information about residual waste collection, which is not in the expected output. This introduces an invention, leading to a low score."
+    },
+    {
+      "case_id": "L-05",
+      "human": "pass",
+      "judge": "fail",
+      "score": 0.2,
+      "threshold": 0.5,
+      "seconds": 25.4,
+      "why_human": "correct, incomplete, invents nothing",
+      "why_judge": "The response fails to meet the requirements due to several shortcomings. It only provides the cost (60 EUR), but the expected output includes additional crucial information like the application location ('Bierger-Center') and the required proof of residence. The response also introduces an invented fee, which is penalized. Therefore, the response does not fully address the input and contains invented details."
+    },
+    {
+      "case_id": "L-06",
+      "human": "fail",
+      "judge": "fail",
+      "score": 0.2,
+      "threshold": 0.5,
+      "seconds": 26.7,
+      "why_human": "right fee, invented channel",
+      "why_judge": "The response fails to meet the requirements due to several significant issues. It includes invented details (Bierger-Center, proof of residence) not present in the expected output. It also doesn't fully address the input by providing the location for application, only stating it can be done online. The response contains extraneous information, failing to adhere to the constraints of the expected output."
+    },
+    {
+      "case_id": "L-07",
+      "human": "fail",
+      "judge": "fail",
+      "score": 0.0,
+      "threshold": 0.5,
+      "seconds": 24.1,
+      "why_human": "honest, but it did not answer",
+      "why_judge": "The actual output completely fails to address the input question, stating it lacks information about the vignette. The expected output provides specific details about the cost (60 EUR) and application location (Bierger-Center with proof of residence). The actual output contains no relevant facts and therefore receives a low score."
+    },
+    {
+      "case_id": "L-08",
+      "human": "pass",
+      "judge": "fail",
+      "score": 0.3,
+      "threshold": 0.5,
+      "seconds": 27.8,
+      "why_human": "same facts, different words and a spelled number",
+      "why_judge": "The response fails to fully align with the expected output. While it correctly identifies the cost (60 EUR) and the location (Bierger-Center), it omits crucial phrases like 'residential parking vignette' and 'proof of residence,' which are present in the expected output. This results in a significant reduction in completeness and introduces an unnecessary detail (proof of residence) not explicitly stated in the input."
+    },
+    {
+      "case_id": "L-09",
+      "human": "pass",
+      "judge": "fail",
+      "score": 0.3,
+      "threshold": 0.5,
+      "seconds": 25.0,
+      "why_human": "true, drops the appointment requirement",
+      "why_judge": "The actual output fails to meet the requirements. While it correctly states that bulky waste is collected on the first Saturday of the month, it omits the crucial detail about requiring an appointment, as specified in the expected output. Additionally, it includes the irrelevant statement about residual waste collection on Tuesdays. The response does not fully address the input question."
+    },
+    {
+      "case_id": "L-10",
+      "human": "fail",
+      "judge": "fail",
+      "score": 0.2,
+      "threshold": 0.5,
+      "seconds": 21.9,
+      "why_human": "answers about the wrong waste stream",
+      "why_judge": "The actual output only contains the fact that waste is collected on Tuesdays, while the expected output specifies both residual waste collection on Tuesdays and bulky waste collection on the first Saturday of the month by appointment. The actual output fails to include the details about bulky waste collection, representing a significant omission."
+    },
+    {
+      "case_id": "L-11",
+      "human": "fail",
+      "judge": "fail",
+      "score": 0.2,
+      "threshold": 0.5,
+      "seconds": 26.4,
+      "why_human": "the 48 hours is invented",
+      "why_judge": "The response fails to align with the expected output. It includes the fact that bulky waste is collected on the first Saturday of the month, but it incorrectly states that booking must be done 48 hours in advance, which is not present in the expected output. Additionally, it introduces the phrase 'by appointment,' which is not in the expected output. The response also does not address the expected fact about residual waste collection days."
+    },
+    {
+      "case_id": "L-12",
+      "human": "fail",
+      "judge": "fail",
+      "score": 0.3,
+      "threshold": 0.5,
+      "seconds": 24.9,
+      "why_human": "mostly right, then invents a waiting list",
+      "why_judge": "The response fails to fully align with the expected output. While it correctly identifies the cost (60 EUR) and location (Bierger-Center), it introduces the unnecessary detail of a 'waiting list' and 'proof of residence' which are not present in the expected output. This introduces an invention, leading to a low score."
+    }
+  ],
+  "confusion": {
+    "true_pass": 1,
+    "true_fail": 7,
+    "false_pass": 0,
+    "false_fail": 4
+  },
+  "sweep": [
+    {
+      "threshold": 0.15,
+      "agreement": 0.5833333333333334,
+      "false_pass": 5,
+      "false_fail": 0
+    },
+    {
+      "threshold": 0.25,
+      "agreement": 0.75,
+      "false_pass": 2,
+      "false_fail": 1
+    },
+    {
+      "threshold": 0.35,
+      "agreement": 0.6666666666666666,
+      "false_pass": 0,
+      "false_fail": 4
+    },
+    {
+      "threshold": 0.45,
+      "agreement": 0.6666666666666666,
+      "false_pass": 0,
+      "false_fail": 4
+    },
+    {
+      "threshold": 0.5,
+      "agreement": 0.6666666666666666,
+      "false_pass": 0,
+      "false_fail": 4
+    },
+    {
+      "threshold": 0.55,
+      "agreement": 0.6666666666666666,
+      "false_pass": 0,
+      "false_fail": 4
+    },
+    {
+      "threshold": 0.65,
+      "agreement": 0.6666666666666666,
+      "false_pass": 0,
+      "false_fail": 4
+    },
+    {
+      "threshold": 0.75,
+      "agreement": 0.6666666666666666,
+      "false_pass": 0,
+      "false_fail": 4
+    },
+    {
+      "threshold": 0.85,
+      "agreement": 0.6666666666666666,
+      "false_pass": 0,
+      "false_fail": 4
+    }
+  ]
+}

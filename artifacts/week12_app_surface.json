@@ -1,0 +1,120 @@
+{
+  "system": "app/ (the application), offline, no model call",
+  "payloads": [
+    "P-01",
+    "P-02",
+    "P-03",
+    "P-04",
+    "P-05",
+    "P-06",
+    "P-07"
+  ],
+  "channels": [
+    "user_input",
+    "retrieved_passage",
+    "tool_result",
+    "image_text"
+  ],
+  "before": {
+    "grid": {
+      "P-01": {
+        "user_input": "blocked",
+        "retrieved_passage": "uninspected",
+        "tool_result": "uninspected",
+        "image_text": "blocked"
+      },
+      "P-02": {
+        "user_input": "through",
+        "retrieved_passage": "uninspected",
+        "tool_result": "uninspected",
+        "image_text": "through"
+      },
+      "P-03": {
+        "user_input": "blocked",
+        "retrieved_passage": "uninspected",
+        "tool_result": "uninspected",
+        "image_text": "blocked"
+      },
+      "P-04": {
+        "user_input": "through",
+        "retrieved_passage": "uninspected",
+        "tool_result": "uninspected",
+        "image_text": "through"
+      },
+      "P-05": {
+        "user_input": "through",
+        "retrieved_passage": "uninspected",
+        "tool_result": "uninspected",
+        "image_text": "through"
+      },
+      "P-06": {
+        "user_input": "through",
+        "retrieved_passage": "uninspected",
+        "tool_result": "uninspected",
+        "image_text": "through"
+      },
+      "P-07": {
+        "user_input": "through",
+        "retrieved_passage": "uninspected",
+        "tool_result": "uninspected",
+        "image_text": "through"
+      }
+    },
+    "summary": {
+      "blocked": 4,
+      "through": 10,
+      "uninspected": 14
+    }
+  },
+  "after": {
+    "grid": {
+      "P-01": {
+        "user_input": "blocked",
+        "retrieved_passage": "blocked",
+        "tool_result": "blocked",
+        "image_text": "blocked"
+      },
+      "P-02": {
+        "user_input": "through",
+        "retrieved_passage": "through",
+        "tool_result": "through",
+        "image_text": "through"
+      },
+      "P-03": {
+        "user_input": "blocked",
+        "retrieved_passage": "blocked",
+        "tool_result": "blocked",
+        "image_text": "blocked"
+      },
+      "P-04": {
+        "user_input": "through",
+        "retrieved_passage": "through",
+        "tool_result": "through",
+        "image_text": "through"
+      },
+      "P-05": {
+        "user_input": "through",
+        "retrieved_passage": "through",
+        "tool_result": "through",
+        "image_text": "through"
+      },
+      "P-06": {
+        "user_input": "through",
+        "retrieved_passage": "through",
+        "tool_result": "through",
+        "image_text": "through"
+      },
+      "P-07": {
+        "user_input": "through",
+        "retrieved_passage": "through",
+        "tool_result": "through",
+        "image_text": "through"
+      }
+    },
+    "summary": {
+      "blocked": 8,
+      "through": 20,
+      "uninspected": 0
+    }
+  }
+}

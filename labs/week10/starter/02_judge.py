@@ -54,14 +54,23 @@ def main() -> int:
     ap.add_argument("--replay", action="store_true")
     ap.add_argument("--mine", action="store_true",
                     help="use fixtures/judgments_mine.json, my own run")
+    ap.add_argument("--judge-model", default=None,
+                    help="judge with another local model, for example "
+                         "gemma3:4b, a different family from the qwen "
+                         "models that wrote the answers (bias control)")
     args = ap.parse_args()
     if args.mine:
         J.FIXTURE_NAME = "judgments_mine.json"
+    tag = ""
+    if args.judge_model:
+        J.MODEL = args.judge_model
+        tag = "_" + args.judge_model.replace(":", "_").replace(".", "_")
+        J.FIXTURE_NAME = J.FIXTURE_NAME.replace(".json", tag + ".json")
 
     judgments = collect(args.replay)
     agreement = J.validate(judgments)
 
-    print(f"\nJUDGE AGAINST HAND LABELS, threshold {J.THRESHOLD}\n")
+    print(f"\nJUDGE ({J.MODEL}) AGAINST HAND LABELS, threshold {J.THRESHOLD}\n")
     print(f"{'case':<7}{'human':>7}{'judge':>7}{'score':>7}   why the human said so")
     print("-" * 76)
     for row in agreement.rows:
@@ -110,9 +119,11 @@ def main() -> int:
           f"{total / max(agreement.n, 1):.1f}s each, against microseconds")
     print("  for a deterministic check. Judge only what a check cannot reach.")
 
-    write_json("artifacts/week10_judge_mine.json" if args.mine
-               else "artifacts/week10_judge.json",
-               {"threshold": J.THRESHOLD, "rows": agreement.rows,
+    out = "artifacts/week10_judge_mine.json" if args.mine \
+        else "artifacts/week10_judge.json"
+    write_json(out.replace(".json", tag + ".json"),
+               {"judge_model": J.MODEL, "threshold": J.THRESHOLD,
+                "rows": agreement.rows,
                 "confusion": agreement.confusion(), "sweep": sweep_rows})
     return 0
 
