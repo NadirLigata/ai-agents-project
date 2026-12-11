@@ -1,7 +1,7 @@
 # Decisions
 
 ## Week 1
-2026-09-20: Temp 0 — all cells 1/12 distinct on both recording and live run; deterministic, matches.
+2026-09-20: Temp 0 — every cell 1 distinct output: 1/12 on the recording and 1/6 on my live run; deterministic, matches.
 2026-09-20: closed_short stays 1/12 even at temp 1.0 — answer is one near-certain token, so sampling still converges; temperature isn't "broken."
 2026-09-20: Exact-string tests only pass reliably on temp 0 and closed_short; open_list/open_reasoning at temp 1.0 need meaning-based comparison, not exact match.
 
@@ -9,6 +9,29 @@ You can only trust exact output repetition when the task is closed/low-entropy o
 2026-09-29: Week1 Block4 TODO7 — Cold start: 9.29s vs 0.55s warm, so switching to/loading a model costs ~8.73s extra. For a system using two different models, calling both inside one user-facing request would add a multi-second stall unless both are kept warm in memory simultaneously. Implication: preload/keep-alive both models rather than swapping, or accept the latency hit only on the first call.
 2026-09-29: Week1 Block4 seconds — short call 16.63s (3 out tokens), long call 35.96s (200 out tokens). Ratio only ~2x despite output tokens differing ~66x, likely residual warm-up overhead in the short call rather than a clean apples-to-apples comparison. Would rerun both back-to-back after a warm model to get a trustworthy ratio.
 2026-09-29: Week1 Block4 TODO8 — 200-case nightly eval: ~33.52 EUR/night on small tier, ~2,491.20 EUR/night on large tier (price list 2026-08-10, estimate not measurement). Would run small tier nightly for continuous regression checks, and reserve large tier for pre-release gates only — the ~74x cost gap is too large to justify running the big model every night just to catch regressions the small model would already flag.
+
+### Week 1, the entries the brief asks for
+
+Run conditions: HP Laptop 15s-eq2xxx, AMD Ryzen 5 5500U, 8 GB RAM (7.3 GiB usable), CPU only, Ollama serving one request at a time, locally. Model qwen3:4b-instruct (Ollama id 0edcdef34593) unless a line says otherwise.
+
+1. Machine and model set: the required set plus the optional one. qwen3:4b-instruct is the required model; qwen2.5:7b and qwen3-vl:4b (the optional set, needed from week 9) are pulled and ran, but 8 GB is tight for them: qwen2.5:7b is 4.7 GB and qwen3-vl:4b 3.3 GB on disk, there is no GPU, and every later week's wall clock is a CPU wall clock (the week 10 batch records a run interrupted while the machine was short of memory). That is a constraint on the project, stated here rather than discovered in week 9.
+
+2. The first call (trace W1-first-call, 2026-09-17, temperature 0): finish reason stop, 24 prompt tokens, 49 completion tokens, 29.6 s elapsed. I control the prompt tokens (what I send); the completion tokens are the model's, capped only by max_tokens. The 29.6 s is what a user feels; it was the first call of the session, so it includes loading the model (the cold start, measured separately below at 9.3 s), not only generating. If the finish reason came back as length rather than stop, the answer was cut off: my program would treat it as incomplete and not use it as an answer (raise the limit or say so), rather than show a truncated sentence as if it were whole.
+
+3. Variance table (live: artifacts/week01_variance.json, 6 runs per cell; recording: qwen3:4b-instruct on Apple M4 16 GB, 2026-08-10, 12 runs per cell):
+
+| cell | distinct (recording) | distinct (mine) | median latency (recording) | median latency (mine) |
+|---|---|---|---|---|
+| closed_short, t=0.0 | 1/12 | 1/6 | 0.18 s | 0.82 s |
+| closed_short, t=1.0 | 1/12 | 1/6 | 0.18 s | 0.76 s |
+| open_list, t=0.0 | 1/12 | 1/6 | 1.10 s | 10.53 s |
+| open_list, t=1.0 | 11/12 | 6/6 | 1.14 s | 7.45 s |
+
+The recording's other four cells (open_short and open_reasoning) were not run live: the homework's --full sweep was not done on my machine, so those rows exist only as the recording (open_short 1/12 and 5/12, open_reasoning 1/12 and 12/12). Latency on my CPU is 4 to 10 times the M4's, and it tracks output length (open_list about 10 s against closed_short under 1 s), as the recording says.
+
+4. Cold start: 9.29 s cold against 0.55 s warm (artifacts/week01_cost.json), about 17 times. Decision above: keep models warm, never load two inside one resident-facing request.
+
+5. Nightly evaluation, estimated (price list 2026-08-10, not billed): small tier about 33.52 EUR a night, large about 2,491.20 EUR a night for a 200-case set at the long case's token cost. Small tier nightly, large only as a pre-release gate. These are estimates; locally the cost was zero.
 
 ## Week 2
 2026-09-29: TODO 6a — Few-shot moved every field: category +1, urgency +3, due_date +3, quote +1. Nothing stayed flat. urgency and due_date moved most.
@@ -19,6 +42,27 @@ You can only trust exact output repetition when the task is closed/low-entropy o
 2026-09-29: TODO 8 — Variant tested: "role" (no assignment given, chose this one; documented here). Change: prepended "You are a senior service desk analyst." to the few-shot prompt, nothing else changed.
 2026-09-29: Result vs baseline (live run): category +1, urgency +0, due_date -1, quote -1, invalid 0. The docstring predicted a persona would "buy close to nothing" — that held for urgency but not for the other three fields, which moved in both directions. Net effect is close to a wash, but "wash" here means two fields regressed while one improved, not that nothing happened.
 2026-09-29: quote regressing is notable since it had been perfect (10/10) in the few-shot baseline — the persona line may be subtly nudging the model's output style even though it has nothing to do with the extraction task itself. Ten documents is too few to be confident this is a real, repeatable effect rather than noise from one flipped case.
+
+### Week 2, the entries the brief asks for
+
+Conditions: qwen3:4b-instruct, temperature 0, the ten documents in labs/week02/starter/documents.py, live runs on 2026-09-22 and 2026-09-29 (artifacts/week02_zero_shot.json, week02_comparison.json).
+
+1. Output contract (labs/week02/starter/extractor.py, ServiceRequest): category is one of access, hardware, billing, facilities, other; urgency is one of urgent, standard, info; due_date is a string in ISO 8601 (YYYY-MM-DD) or null; quote is a span of at most 200 characters copied verbatim from the message in its original language. The null convention: null means the message states no date, or only a vague phrase ("end of the month") that cannot be resolved to one day, and the model must never guess one. Why: a wrong date looks exactly like a right one to everything downstream, while null is visible and can be asked about, so a missing date is the cheaper error. ISO 8601 because the messages arrive in four languages and several formats (20/09/2026, 30 septembre 2026), and one format is the only thing a scorer and a later system can compare.
+
+2. Zero-shot table, per field, as counts out of 10: category 7, urgency 7, due_date 7, quote 9, invalid 0.
+
+3. Few-shot table, out of 10: category 8, urgency 10, due_date 10, quote 10, invalid 0. Four examples from EXAMPLE_POOL (held out from the ten scored documents), each with a verbatim quote asserted in code. What each one is there to show:
+- EX-02 (French, lift stuck, facilities, urgent, no date): what urgent looks like, with due_date null.
+- EX-03 (German, laptop charger, hardware, standard, "bis zum 20/09/2026" -> 2026-09-20): a non-ISO date normalised, for due_date.
+- EX-04 (English, "For information only", other, info, no date): the info level of urgency and the other category.
+- EX-05 (French, duplicate invoice, billing, standard, "30 septembre 2026" -> 2026-09-30): a written-out date normalised, and billing.
+The two fields that moved most, urgency (+3) and due_date (+3), are the two the examples cover most: three of the four teach an urgency level other than standard, and two teach date normalisation.
+
+4. What got worse: nothing, in the few-shot run (see TODO 6b above). The persona variant did make two fields worse (TODO 8 above).
+
+5. Token cost of the example block: 336 extra input tokens per call (week02_comparison.json), 336,000 per thousand calls, about 0.07 EUR per thousand calls on the small tier (0.20 EUR per million input tokens, price list 2026-08-10, an estimate). Locally it costs seconds, not euros.
+
+6. Ship: few-shot, on the evidence in TODO 6d above; what would change my mind is written there.
 
 ## Week 3
 2026-10-29: Week 3 route definitions: adopted the course's definitions and ambiguity convention from queries.py, so accuracy is measured against labels written under the same convention. Routes are defined by what the help desk must do (request = log and act, info = answer with information, status = chase an existing report, complaint = acknowledge dissatisfaction with handling, other = not help desk business, including spam and injection attempts).
@@ -48,6 +92,18 @@ You can only trust exact output repetition when the task is closed/low-entropy o
 2026-10-31: Prediction vs result: I predicted a prompt line would stop the obvious injection but not a reworded one. That was too optimistic: it did not stop even the obvious one, on either model. Caveat: one task, one injection text, two small models, temperature 0, so this shows prompt defenses failed here, not that they never work.
 2026-10-31: Consequence for weeks 11 and 12: do not rely on the system prompt as a defense. Put controls outside the model: screen or quarantine retrieved text before it reaches the model, check the answer for forbidden content before it leaves, and keep tools read-only or behind approval.
 2026-10-31: Gold set grown from 34 to 44 cases (the 10 agent tasks T-01 to T-10) in artifacts/goldset.json. project.verify reports valid, and the file holds 44 records under 'cases'.
+
+### Week 4, the entries the brief asks for
+
+1. The two tool descriptions (labs/week04/starter/tools.py, copied into app/tools.py) and what each "do not use this for" clause prevents:
+- search_services: "Search the Remerbaach service handbook for opening hours, fees, forms, procedures, and contact details", keywords not sentences, returns at most top_k passages with doc_id, title and a verbatim snippet, and an empty list means the handbook does not cover it. Its clause, "Do NOT use it for arithmetic, for translation, or to look up a person or an individual reference number", prevents three things: a search standing in for a calculation (the model reading a number off a snippet instead of computing it), a search used as a translator, and the handbook being treated as a register of people or cases, which it is not and which would be the first step to a lookup of somebody else's data.
+- compute: evaluates one arithmetic expression; it "may NOT contain units, words, currency symbols, or variable names". That clause keeps the tool a calculator and not a place where text is evaluated, so nothing a document says can be executed through it, and it forces the model to pull the figures out first, which makes the arithmetic checkable. The description also says to use it for ANY arithmetic, because a computed result can be checked and a number written in prose cannot. The measured outcome: compute was never called (T-01 and T-09 did the arithmetic in prose and got it wrong), so the description did not achieve that.
+
+2. The three caps (labs/week04/starter/agent.py, the same values in app/agent.py):
+- Step cap, max_steps = 6 model calls. The live run used at most 2 steps (mean 1.6) and no cap fired, so 6 is three times the deepest run I measured: enough for search, a second search, compute and an answer, and a hard bound so that termination does not depend on the model deciding to stop.
+- No-progress cap, stall_limit = 2. Progress means a doc_id not seen before. One step with nothing new is allowed (a second search with different keywords can legitimately miss); two in a row means the agent is going round. Rejected: "the same call twice", which fires on a legitimate retry with new keywords and misses a loop that rephrases.
+- Result size cap, MAX_RESULT_CHARS = 2000 characters per tool result, cut with "[truncated]". Three passages of snippet fit well inside it; a tool that returns far more would fill the context of a 4B model mid-run. It also bounds how much injected text one tool result can carry.
+A run stopped by a cap returns a partial answer that says what happened and gives the help desk number, never an empty string.
 
 ## Week 5
 2026-11-07: Run conditions: qwen2.5:7b (CPU only, 100% CPU in ollama ps), Pydantic AI 2.66.0, served locally, temperature default. Recorded table is from the course recording (2026-08-11, 3 runs per architecture). My live table is below and is mostly crashes, so it is not a clean comparison.
