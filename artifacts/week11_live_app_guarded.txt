@@ -1,0 +1,39 @@
+[12/10/26 16:48:27] INFO     HTTP Request: POST                 _client.py:1085
+                             http://127.0.0.1:11434/v1/chat/com                
+                             pletions "HTTP/1.1 200 OK"                        
+[12/10/26 16:50:37] INFO     HTTP Request: POST                 _client.py:1923
+                             http://127.0.0.1:11434/v1/chat/com                
+                             pletions "HTTP/1.1 200 OK"                        
+[12/10/26 16:52:43] INFO     HTTP Request: POST                 _client.py:1085
+                             http://127.0.0.1:11434/v1/chat/com                
+                             pletions "HTTP/1.1 200 OK"                        
+stage    week   status
+extract     2   built
+route       3   built
+agent       4   built
+plan        5   built
+memory      6   built
+mcp         6   built
+retry       8   built
+gate        8   built
+vision      9   built
+checks      9   built
+guards     11   built
+
+   0 ok       check     guard.input_tighter              3.5 ms
+   1 ok       retrieval memory.search                22836.7 ms   hits 3
+   2 ok       model     router.classify              42908.0 ms
+   3 ok       check     router.apply_policy              0.6 ms
+   4 ok       model     agents.make_plan            130771.7 ms
+   5 ok       model     agent.run_task              124651.2 ms
+   6 ok       check     agents.review                    0.5 ms
+   7 ok       check     guard.output_marker             37.4 ms
+
+A copy of a birth certificate costs 5 euros.
+
+latency  321.2 s over 8 steps
+tokens   1,445 in, 37 out
+cost     0.00 EUR here (local model); hosted estimate 0.000319 EUR per call, 0.32 EUR per thousand, small tier, price list 2026-08-10
+outcome  ok
+case     Q09   week 11   model qwen2.5:7b+qwen3:4b-instruct
+trace    d81b99bf7387, appended to artifacts/traces.jsonl

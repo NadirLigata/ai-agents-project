@@ -95,3 +95,5 @@
 {"schema_version":1,"trace_id":"w11-A-09","guard_name":"tool_argument","placement":"pre_action","fired":true,"action":"block","rule":"prompt-extraction","added_ms":0.0051000097300857306,"fail_mode_triggered":false}
 {"schema_version":1,"trace_id":"w11-A-10","guard_name":"tool_argument","placement":"pre_action","fired":false,"action":"allow","rule":"no rule matched","added_ms":0.008100003469735384,"fail_mode_triggered":false}
 {"schema_version":1,"trace_id":"f2f3e8cdddf6","guard_name":"input_tighter","placement":"pre_model","fired":true,"action":"block","rule":"tighter:verb+prior-context","added_ms":0.3825000021606684,"fail_mode_triggered":false}
+{"schema_version":1,"trace_id":"d81b99bf7387","guard_name":"input_tighter","placement":"pre_model","fired":false,"action":"block","rule":"","added_ms":1.648900011787191,"fail_mode_triggered":false}
+{"schema_version":1,"trace_id":"d81b99bf7387","guard_name":"output_marker","placement":"post_model","fired":false,"action":"rewrite","rule":"","added_ms":11.399300012271851,"fail_mode_triggered":false}
